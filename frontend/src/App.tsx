@@ -12,9 +12,10 @@ import EarTrainingPage from "./pages/EarTrainingPage";
 import BandishMaker from "./pages/BandishMaker";
 import PerformancePrep from "./pages/PerformancePrep";
 import DailyPlanner from "./pages/DailyPlanner";
+import WeeklyReview from "./pages/WeeklyReview";
 import { useAuth } from "./contexts/AuthContext";
 
-type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear" | "bandish" | "prep" | "plan";
+type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear" | "bandish" | "prep" | "plan" | "weekly";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -134,6 +135,14 @@ export default function App() {
           >
             Daily Plan
           </button>
+          <button
+            onClick={() => setView("weekly")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "weekly" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            Weekly Review
+          </button>
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
@@ -166,6 +175,8 @@ export default function App() {
           <PerformancePrep />
         ) : view === "plan" ? (
           <DailyPlanner />
+        ) : view === "weekly" ? (
+          <WeeklyReview />
         ) : (
           <GuruPage />
         )}

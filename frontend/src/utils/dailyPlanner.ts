@@ -23,6 +23,14 @@ export interface DailyPlan {
 }
 
 const STORAGE_KEY = "sarema:daily_plan";
+const HISTORY_KEY = "sarema:daily_plan_history";
+const HISTORY_DAYS_KEPT = 30;
+
+export interface DayHistoryEntry {
+  date: string;
+  isRestDay: boolean;
+  items: { title: string; status: "active" | "skipped"; minutes: number }[];
+}
 
 function todayKey(): string {
   const d = new Date();
@@ -45,6 +53,44 @@ export function savePlan(plan: DailyPlan): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
   } catch {
     // ignore
+  }
+  recordDayToHistory(plan);
+}
+
+/** Ch.49: every save of today's plan also updates (overwrites, not
+ * appends) today's entry in a rolling history, so the weekly review can
+ * later look back at what was actually practiced versus skipped — without
+ * needing a separate "finish the day" step the learner has to remember. */
+function recordDayToHistory(plan: DailyPlan): void {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    const history: DayHistoryEntry[] = raw ? JSON.parse(raw) : [];
+    const entry: DayHistoryEntry = {
+      date: plan.date,
+      isRestDay: plan.isRestDay,
+      items: plan.items.map((i) => ({ title: i.title, status: i.status, minutes: i.minutes })),
+    };
+    const withoutToday = history.filter((h) => h.date !== plan.date);
+    const next = [...withoutToday, entry]
+      .sort((a, b) => (a.date < b.date ? -1 : 1))
+      .slice(-HISTORY_DAYS_KEPT);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    // best-effort only
+  }
+}
+
+export function loadPlanHistory(days = 7): DayHistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    const history: DayHistoryEntry[] = raw ? JSON.parse(raw) : [];
+    const cutoff = todayKey();
+    const cutoffDate = new Date(cutoff);
+    cutoffDate.setDate(cutoffDate.getDate() - days);
+    const cutoffKey = `${cutoffDate.getFullYear()}-${String(cutoffDate.getMonth() + 1).padStart(2, "0")}-${String(cutoffDate.getDate()).padStart(2, "0")}`;
+    return history.filter((h) => h.date > cutoffKey);
+  } catch {
+    return [];
   }
 }
 
