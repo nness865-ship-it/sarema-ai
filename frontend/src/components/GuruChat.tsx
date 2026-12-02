@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Database, Drum, GraduationCap, Image as ImageIcon, Mic, Play, RotateCcw, Send, Sparkles, Square, X } from "lucide-react";
+import { Database, Drum, GraduationCap, Image as ImageIcon, Mic, Play, RotateCcw, Send, Sparkles, Square, Volume2, VolumeX, X } from "lucide-react";
 import GuruMemoryPanel from "./GuruMemoryPanel";
 import { getAudioContext } from "../utils/riyazAudio";
 import { createAmbientChain } from "../utils/ambience";
@@ -31,6 +31,15 @@ const STARTER_PROMPTS = [
 
 type RecorderState = "idle" | "requesting" | "recording" | "evaluating" | "error";
 
+// Ch.46: voice is a thin convenience layer on top of the same text Guru —
+// speech-to-text for dictating a message, optional text-to-speech for
+// hearing the reply. Not every browser implements the Web Speech API, so
+// both are feature-detected and the controls simply don't appear otherwise;
+// text chat above is the unconditional fallback either way.
+const SpeechRecognitionCtor: any =
+  typeof window !== "undefined" ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null;
+const speechSynthesisSupported = typeof window !== "undefined" && "speechSynthesis" in window;
+
 export default function GuruChat() {
   const sessionId = useRef(getGuruSessionId()).current;
 
@@ -54,6 +63,12 @@ export default function GuruChat() {
   const [builtTaal, setBuiltTaal] = useState<BuiltTaalMatra[] | null>(null);
 
   const [showMemory, setShowMemory] = useState(false);
+
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const recognitionRef = useRef<any>(null);
 
   const [pendingImage, setPendingImage] = useState<File | null>(null);
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
@@ -79,6 +94,8 @@ export default function GuruChat() {
     return () => {
       playTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
       streamRef.current?.getTracks().forEach((t) => t.stop());
+      recognitionRef.current?.stop();
+      if (speechSynthesisSupported) window.speechSynthesis.cancel();
     };
   }, []);
 
@@ -103,6 +120,7 @@ export default function GuruChat() {
         ? await sendGuruChatImage(sessionId, imageToSend, trimmed)
         : await sendGuruChatMessage(sessionId, trimmed);
       setMessages((prev) => [...prev, { role: "assistant", content: res.reply }]);
+      if (speakReplies) speakText(res.reply);
       if (res.exercise) {
         setExercise(res.exercise);
         setLastResult(null);
@@ -230,6 +248,54 @@ export default function GuruChat() {
   };
 
   const stopRecording = () => mediaRecorderRef.current?.stop();
+
+  const speakText = (text: string) => {
+    if (!speechSynthesisSupported) return;
+    window.speechSynthesis.cancel();
+    // Strip markdown emphasis/headers so the spoken version doesn't read out asterisks and hashes.
+    const clean = text.replace(/[*_#`]/g, "");
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const stopSpeaking = () => {
+    if (speechSynthesisSupported) window.speechSynthesis.cancel();
+    setSpeaking(false);
+  };
+
+  const startVoiceListening = () => {
+    if (!SpeechRecognitionCtor) return;
+    setVoiceError(null);
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = "en-IN";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = (event: any) => {
+      let transcript = "";
+      for (let i = 0; i < event.results.length; i++) transcript += event.results[i][0].transcript;
+      setInput(transcript);
+    };
+    recognition.onerror = (event: any) => {
+      setVoiceError(event.error === "not-allowed" ? "Microphone access denied." : "Couldn't hear that — try again.");
+      setVoiceListening(false);
+    };
+    recognition.onend = () => setVoiceListening(false);
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setVoiceListening(true);
+    } catch {
+      setVoiceError("Couldn't start listening.");
+    }
+  };
+
+  const stopVoiceListening = () => {
+    recognitionRef.current?.stop();
+    setVoiceListening(false);
+  };
 
   const openInTaalBuilder = () => {
     window.dispatchEvent(new CustomEvent("sarema:navigate", { detail: { view: "riyaz" } }));
@@ -432,6 +498,17 @@ export default function GuruChat() {
         </div>
       )}
 
+      {voiceListening && (
+        <div className="flex items-center gap-2 px-5 pb-2 shrink-0">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--sarema-danger)] opacity-75 animate-ping" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--sarema-danger)]" />
+          </span>
+          <p className="text-[11px] text-[var(--sarema-danger)]">Microphone is listening — tap the mic again to stop.</p>
+        </div>
+      )}
+      {voiceError && <p className="text-[11px] text-[var(--sarema-danger)] px-5 pb-1 shrink-0">{voiceError}</p>}
+
       <div className="flex items-center gap-2 px-5 py-3.5 border-t border-[var(--sarema-border)] shrink-0">
         <input
           ref={fileInputRef}
@@ -450,6 +527,38 @@ export default function GuruChat() {
         >
           <ImageIcon size={15} />
         </button>
+        {SpeechRecognitionCtor && (
+          <button
+            onClick={voiceListening ? stopVoiceListening : startVoiceListening}
+            title={voiceListening ? "Stop listening" : "Dictate your message (optional, text always works too)"}
+            className={`flex items-center justify-center w-9 h-9 rounded-full border shrink-0 ${
+              voiceListening
+                ? "border-[var(--sarema-danger)] bg-[var(--sarema-danger)]/15 text-[var(--sarema-danger)]"
+                : "border-[var(--sarema-border)] text-[var(--sarema-ivory-dim)] hover:border-[var(--sarema-gold)]/50 hover:text-[var(--sarema-gold)]"
+            }`}
+          >
+            {voiceListening ? <Square size={14} /> : <Mic size={15} />}
+          </button>
+        )}
+        {speechSynthesisSupported && (
+          <button
+            onClick={speaking ? stopSpeaking : () => setSpeakReplies((v) => !v)}
+            title={
+              speaking
+                ? "Stop speaking"
+                : speakReplies
+                ? "Spoken replies are on — click to turn off"
+                : "Turn on spoken replies"
+            }
+            className={`flex items-center justify-center w-9 h-9 rounded-full border shrink-0 ${
+              speaking || speakReplies
+                ? "border-[var(--sarema-gold)] bg-[var(--sarema-gold)]/15 text-[var(--sarema-gold)]"
+                : "border-[var(--sarema-border)] text-[var(--sarema-ivory-dim)] hover:border-[var(--sarema-gold)]/50 hover:text-[var(--sarema-gold)]"
+            }`}
+          >
+            {speaking ? <VolumeX size={15} /> : speakReplies ? <Volume2 size={15} /> : <Volume2 size={15} className="opacity-50" />}
+          </button>
+        )}
         <input
           type="text"
           value={input}
