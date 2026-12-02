@@ -9,6 +9,7 @@ import type {
   PhraseEvaluation,
   PhraseType,
   RagaInfo,
+  RagaLibraryEntry,
   RagaPhrase,
   ReimaginedMatra,
   SeparationStatus,
@@ -245,4 +246,15 @@ export async function detectTunerPitch(chunk: Blob, tonicHz: number): Promise<Tu
   form.append("tonic_hz", String(tonicHz));
   const res = await fetch(`${API_BASE}/tuner/detect`, { method: "POST", body: form });
   return handle<TunerReading>(res);
+}
+
+export async function getRagaLibrary(): Promise<RagaLibraryEntry[]> {
+  const res = await fetch(`${API_BASE}/raga/library`);
+  return handle<RagaLibraryEntry[]>(res);
+}
+
+export async function getRagaLibraryPhrase(ragaName: string, phraseType: PhraseType): Promise<RagaPhrase> {
+  const params = new URLSearchParams({ phrase_type: phraseType });
+  const res = await fetch(`${API_BASE}/raga/library/${encodeURIComponent(ragaName)}/phrase?${params.toString()}`);
+  return handle<RagaPhrase>(res);
 }

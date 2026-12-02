@@ -26,6 +26,7 @@ import {
 import { REAL_BOL_FILES, realBolsFor, playBol, type RealBolName } from "../utils/tablaBols";
 import { bolForMatra, accentGain } from "../utils/tablaTheka";
 import { loadPhrases, type SavedPhrase } from "../utils/phraseLibrary";
+import { clearPendingPhrase, getPendingPhrase } from "../utils/pendingPhrase";
 import type { TaalDef } from "../types/analysis";
 import CycleTimeline from "./CycleTimeline";
 
@@ -55,6 +56,7 @@ export default function PaltaTaalPlayer() {
   const [phrase, setPhrase] = useState("");
   const [savedPhrases] = useState<SavedPhrase[]>(() => loadPhrases());
   const [mode, setMode] = useState<RhythmMode>("automatic");
+  const [pendingName, setPendingName] = useState<string | null>(null);
 
   const [unmatched, setUnmatched] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +89,24 @@ export default function PaltaTaalPlayer() {
       playTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
     };
   }, []);
+
+  useEffect(() => {
+    const pending = getPendingPhrase();
+    if (pending) setPendingName(pending.name ?? "a generated phrase");
+  }, []);
+
+  const loadPendingPhrase = () => {
+    const pending = getPendingPhrase();
+    if (!pending) return;
+    setPhrase(pending.text);
+    clearPendingPhrase();
+    setPendingName(null);
+  };
+
+  const dismissPendingPhrase = () => {
+    clearPendingPhrase();
+    setPendingName(null);
+  };
 
   const taal = useMemo(() => taals.find((t) => t.name === taalName) ?? null, [taals, taalName]);
   const tonicHz = noteNameToHz(note, octave);
@@ -265,6 +285,20 @@ export default function PaltaTaalPlayer() {
         tabla theka, sam/taali/khali exactly where the taal says they are. No AI, no guessing: pure calculation from
         what you typed.
       </p>
+
+      {pendingName && (
+        <div className="flex items-center justify-between gap-3 mb-2 rounded border border-[var(--sarema-gold)]/50 bg-[var(--sarema-gold)]/10 px-3 py-2 text-xs text-[var(--sarema-gold-soft)]">
+          <span>Open {pendingName} here? This replaces the phrase below.</span>
+          <div className="flex items-center gap-2">
+            <button onClick={loadPendingPhrase} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-2 py-1 font-medium">
+              Open
+            </button>
+            <button onClick={dismissPendingPhrase} className="rounded border border-[var(--sarema-border)] px-2 py-1">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {savedPhrases.length > 0 && (
         <div className="mb-2">

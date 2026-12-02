@@ -211,6 +211,22 @@ export interface ReimaginedMatra {
   notes: ReimaginedNote[];
 }
 
+export interface RagaSwarInfo {
+  short: string;
+  sargam: string;
+  display: string;
+}
+
+export interface RagaLibraryEntry {
+  name: string;
+  thaat: string;
+  jati: string;
+  notes: string;
+  vadi: RagaSwarInfo | null;
+  samvadi: RagaSwarInfo | null;
+  varjit: RagaSwarInfo[];
+}
+
 export type TunerReading =
   | { voiced: false }
   | {

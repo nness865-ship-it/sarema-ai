@@ -9,6 +9,7 @@ import { SWAR_SHORT_MAP } from "../utils/swarShorts";
 import { parseSargamPhrase, type PhraseItem } from "../utils/sargamPhrase";
 import { serializePhrase, transposeNotes, shiftOctave } from "../utils/phraseOps";
 import { loadPhrases, savePhrase, deletePhrase, duplicatePhrase, type SavedPhrase } from "../utils/phraseLibrary";
+import { clearPendingPhrase, getPendingPhrase } from "../utils/pendingPhrase";
 
 const PLACEHOLDER = "S R G M P D N S., N D P M G R S";
 const HISTORY_DEBOUNCE_MS = 600;
@@ -31,6 +32,7 @@ export default function PhraseEditor() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [createdAt, setCreatedAt] = useState<number | null>(null);
   const [phrases, setPhrases] = useState<SavedPhrase[]>(() => loadPhrases());
+  const [pendingName, setPendingName] = useState<string | null>(null);
 
   const [note, setNote] = useState("C");
   const [octave, setOctave] = useState(3);
@@ -48,6 +50,29 @@ export default function PhraseEditor() {
       playTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
     };
   }, []);
+
+  useEffect(() => {
+    const pending = getPendingPhrase();
+    if (pending) setPendingName(pending.name ?? "a generated phrase");
+  }, []);
+
+  const loadPendingPhrase = () => {
+    const pending = getPendingPhrase();
+    if (!pending) return;
+    stop();
+    setSelectedId(null);
+    setCreatedAt(null);
+    setName(pending.name ?? "");
+    setTagsInput("");
+    resetEditor(pending.text);
+    clearPendingPhrase();
+    setPendingName(null);
+  };
+
+  const dismissPendingPhrase = () => {
+    clearPendingPhrase();
+    setPendingName(null);
+  };
 
   const pushHistory = (value: string) => {
     setHistory((h) => {
@@ -234,6 +259,20 @@ export default function PhraseEditor() {
         (including in "Fit a Phrase to a Taal" below). No taal is forced here — a phrase can cross cycle boundaries,
         start before sam, or just not care about rhythm yet.
       </p>
+
+      {pendingName && (
+        <div className="flex items-center justify-between gap-3 mb-4 rounded border border-[var(--sarema-gold)]/50 bg-[var(--sarema-gold)]/10 px-3 py-2 text-xs text-[var(--sarema-gold-soft)]">
+          <span>Open {pendingName} here? This replaces what's in the editor now.</span>
+          <div className="flex items-center gap-2">
+            <button onClick={loadPendingPhrase} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-2 py-1 font-medium">
+              Open
+            </button>
+            <button onClick={dismissPendingPhrase} className="rounded border border-[var(--sarema-border)] px-2 py-1">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center gap-1.5 mb-2">
         <button
