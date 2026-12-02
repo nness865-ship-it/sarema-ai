@@ -59,6 +59,31 @@ class ReimagineBandishRequest(BaseModel):
     target_taal: str
 
 
+TOOL_ACTION_LABELS = {
+    "search_knowledge_base": lambda a: f"Searched the reference notes for \"{a.get('query', '')}\"",
+    "list_ragas": lambda a: "Looked up the full raga list",
+    "get_raga_details": lambda a: f"Looked up raga details for {a.get('raga_name', '?')}",
+    "get_phrase": lambda a: f"Pulled a {a.get('phrase_type', 'pakad')} phrase for {a.get('raga_name', '?')}",
+    "list_taals": lambda a: "Looked up the full taal list",
+    "get_taal_details": lambda a: f"Looked up taal details for {a.get('taal_name', '?')}",
+    "get_practice_progress": lambda a: "Checked your practice history",
+    "get_recording_observations": lambda a: "Looked at your linked recording's measured analysis",
+    "build_custom_taal": lambda a: "Built a custom taal structure",
+}
+
+
+def _describe_tool_call(entry: dict) -> str:
+    """Ch.47: every tool call the Guru makes is shown to the learner as a
+    plain-language action, not a hidden side effect."""
+    label_fn = TOOL_ACTION_LABELS.get(entry["name"])
+    if label_fn:
+        try:
+            return label_fn(entry.get("args", {}))
+        except Exception:
+            pass
+    return f"Used the {entry['name']} tool"
+
+
 def _split_side_payload(side_payload: Optional[dict]) -> tuple[Optional[dict], Optional[list]]:
     """The Guru's tool loop can hand back one of a few different kinds of
     structured result (a phrase exercise, a built custom taal); split that
@@ -144,7 +169,7 @@ def guru_chat(req: ChatRequest):
     session = guru_store.get_or_create(req.session_id)
     goals = session.goals if session.memory_enabled else ""
     try:
-        reply, side_payload, new_messages = run_turn(req.session_id, session.messages, req.message, goals)
+        reply, side_payload, new_messages, tool_log = run_turn(req.session_id, session.messages, req.message, goals)
     except Exception as exc:
         logger.error("Guru chat turn failed: %s", exc)
         raise HTTPException(
@@ -155,7 +180,12 @@ def guru_chat(req: ChatRequest):
     session.messages.extend(new_messages)
     guru_store.save(session)
     exercise, built_taal = _split_side_payload(side_payload)
-    return {"reply": reply, "exercise": exercise, "built_taal": built_taal}
+    return {
+        "reply": reply,
+        "exercise": exercise,
+        "built_taal": built_taal,
+        "actions": [_describe_tool_call(t) for t in tool_log],
+    }
 
 
 @router.post("/guru/chat/image")
@@ -186,7 +216,7 @@ async def guru_chat_image(
     session = guru_store.get_or_create(session_id)
     goals = session.goals if session.memory_enabled else ""
     try:
-        reply, side_payload, new_messages = run_turn(session_id, session.messages, combined, goals)
+        reply, side_payload, new_messages, tool_log = run_turn(session_id, session.messages, combined, goals)
     except Exception as exc:
         logger.error("Guru chat turn (image) failed: %s", exc)
         raise HTTPException(
@@ -203,7 +233,13 @@ async def guru_chat_image(
     session.messages.extend(new_messages)
     guru_store.save(session)
     exercise, built_taal = _split_side_payload(side_payload)
-    return {"reply": reply, "exercise": exercise, "built_taal": built_taal, "image_description": description}
+    return {
+        "reply": reply,
+        "exercise": exercise,
+        "built_taal": built_taal,
+        "image_description": description,
+        "actions": [_describe_tool_call(t) for t in tool_log],
+    }
 
 
 @router.get("/guru/chat/history")

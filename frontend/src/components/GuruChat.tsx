@@ -119,7 +119,7 @@ export default function GuruChat() {
       const res = imageToSend
         ? await sendGuruChatImage(sessionId, imageToSend, trimmed)
         : await sendGuruChatMessage(sessionId, trimmed);
-      setMessages((prev) => [...prev, { role: "assistant", content: res.reply }]);
+      setMessages((prev) => [...prev, { role: "assistant", content: res.reply, actions: res.actions }]);
       if (speakReplies) speakText(res.reply);
       if (res.exercise) {
         setExercise(res.exercise);
@@ -358,7 +358,19 @@ export default function GuruChat() {
           </div>
         )}
         {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+          <div key={i} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
+            {m.role === "assistant" && m.actions && m.actions.length > 0 && (
+              <div className="max-w-[85%] mb-1 flex flex-wrap gap-1">
+                {m.actions.map((a, ai) => (
+                  <span
+                    key={ai}
+                    className="text-[10px] px-2 py-0.5 rounded-full border border-[var(--sarema-gold)]/30 bg-[var(--sarema-gold)]/10 text-[var(--sarema-gold-soft)]"
+                  >
+                    🔧 {a}
+                  </span>
+                ))}
+              </div>
+            )}
             <div
               className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
                 m.role === "user"

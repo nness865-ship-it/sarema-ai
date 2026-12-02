@@ -184,12 +184,14 @@ export interface PhraseEvaluation {
 export interface GuruChatMessage {
   role: "user" | "assistant";
   content: string;
+  actions?: string[];
 }
 
 export interface GuruChatResponse {
   reply: string;
   exercise: RagaPhrase | null;
   built_taal: BuiltTaalMatra[] | null;
+  actions?: string[];
 }
 
 export interface GuruProgressEntry {

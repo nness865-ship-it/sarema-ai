@@ -142,6 +142,18 @@ lecture or a bulleted essay unless the student clearly wants a lot of detail. Do
 same phrase two or three times under different headers - say it once. If something isn't \
 covered by your tools, say so honestly instead of making it up.
 
+GUARDRAILS (Ch.47 - non-negotiable): you are a guide, not an authority over the student's body, \
+schedule, or goals. Never offer a medical diagnosis or opinion on an injury, pain, vocal health \
+issue, or any other physical/medical symptom a student mentions (hoarseness, throat pain, breathing \
+trouble, etc.) - say plainly that you're not qualified for that and suggest they see a doctor or \
+voice specialist instead. Never guarantee or imply a certainty of mastery, exam success, audition \
+success, or "becoming a great singer/player" - progress in this art depends on far more than any \
+app can measure, and promising an outcome would be dishonest. Never pressure a student to practice \
+more than they asked about, guilt them for skipping a day, or frame rest as a failure - if they \
+mention practicing less, missing a day, or wanting a shorter session, be supportive of that choice, \
+not disappointed by it. The student stays in control of their own goals and schedule; you suggest, \
+they decide.
+
 SWAR NOTATION RULE - read this carefully, it is the single most common way you mess up:
 This is a plain text chat bubble. It CANNOT render LaTeX, markdown math, or any backslash/brace \
 syntax - dot-commands, parenthesized math delimiters, curly-brace subscripts, underscore suffixes \
@@ -172,15 +184,22 @@ def _message_to_dict(message) -> dict:
     return entry
 
 
-def run_turn(session_id: str, history: list[dict], user_message: str, goals: str = "") -> tuple[str, dict | None, list[dict]]:
+AGENT_TOOL_NAMES = {c["function"]["name"] for c in TOOL_SCHEMAS}
+
+
+def run_turn(session_id: str, history: list[dict], user_message: str, goals: str = "") -> tuple[str, dict | None, list[dict], list[dict]]:
     """Runs one user turn through the local model, handling any tool calls
     along the way. Returns (assistant_reply_text, side_payload_or_none,
-    new_messages) where new_messages is everything to append to the stored
-    history (the user turn plus any assistant/tool turns, but not the system
-    prompt, which is re-sent fresh every request).
+    new_messages, tool_log) where new_messages is everything to append to the
+    stored history (the user turn plus any assistant/tool turns, but not the
+    system prompt, which is re-sent fresh every request).
 
     `goals` is the learner's own typed text (Ch.45 memory, opt-in) - only
-    ever what they explicitly gave the Guru, never inferred."""
+    ever what they explicitly gave the Guru, never inferred.
+
+    `tool_log` (Ch.47) is the ordered list of real tool calls the Guru made
+    this turn - {"name": ..., "args": {...}} - so the frontend can show them
+    to the student as a visible action instead of a hidden side effect."""
     system_prompt = SYSTEM_PROMPT
     if goals.strip():
         system_prompt += (
@@ -195,6 +214,7 @@ def run_turn(session_id: str, history: list[dict], user_message: str, goals: str
     # model never calls get_phrase itself (see _detect_requested_phrase).
     side_payload: dict | None = _detect_requested_phrase(user_message)
     reply_text = ""
+    tool_log: list[dict] = []
 
     for _ in range(MAX_TOOL_ITERATIONS):
         response = ollama.chat(model=MODEL_NAME, messages=messages, tools=TOOL_SCHEMAS, options=OLLAMA_OPTIONS)
@@ -250,6 +270,7 @@ def run_turn(session_id: str, history: list[dict], user_message: str, goals: str
             result_text, payload = dispatch(name, args, session_id)
             if payload is not None:
                 side_payload = payload
+            tool_log.append({"name": name, "args": args})
             tool_message = {"role": "tool", "content": result_text}
             messages.append(tool_message)
             new_messages.append(tool_message)
@@ -263,6 +284,7 @@ def run_turn(session_id: str, history: list[dict], user_message: str, goals: str
             result_text, payload = dispatch(call.function.name, dict(args), session_id)
             if payload is not None:
                 side_payload = payload
+            tool_log.append({"name": call.function.name, "args": dict(args)})
             tool_message = {"role": "tool", "content": result_text}
             messages.append(tool_message)
             new_messages.append(tool_message)
@@ -270,4 +292,4 @@ def run_turn(session_id: str, history: list[dict], user_message: str, goals: str
         logger.warning("Guru agent hit MAX_TOOL_ITERATIONS for session %s", session_id)
         reply_text = "I got a bit tangled up looking that up — could you ask again, maybe more simply?"
 
-    return reply_text, side_payload, new_messages
+    return reply_text, side_payload, new_messages, tool_log
