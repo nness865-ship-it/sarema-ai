@@ -1,0 +1,248 @@
+import { useEffect, useMemo, useState } from "react";
+import { Copy, Download, Save, Trash2 } from "lucide-react";
+import { getRagaLibrary, getRagaLibraryPhrase, getTaals } from "../services/api";
+import { parseSargamPhrase } from "../utils/sargamPhrase";
+import { findGrammarConflicts } from "../utils/ragaGrammar";
+import { setPendingPhrase } from "../utils/pendingPhrase";
+import { loadBandishes, saveBandish, deleteBandish, duplicateBandish, type SavedBandish } from "../utils/bandishLibrary";
+import type { RagaLibraryEntry, TaalDef } from "../types/analysis";
+
+function Section({
+  title,
+  notation,
+  setNotation,
+  lyrics,
+  setLyrics,
+  conflicts,
+  onOpenInTaalPlayer,
+}: {
+  title: string;
+  notation: string;
+  setNotation: (v: string) => void;
+  lyrics: string;
+  setLyrics: (v: string) => void;
+  conflicts: string[];
+  onOpenInTaalPlayer: () => void;
+}) {
+  return (
+    <div className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] p-3 mb-3">
+      <h4 className="text-sm text-[var(--sarema-ivory)] mb-2">{title}</h4>
+      <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Melodic line (sargam)</label>
+      <textarea
+        value={notation}
+        onChange={(e) => setNotation(e.target.value)}
+        rows={2}
+        placeholder="S R G M P D N S"
+        className="w-full rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface)] px-2.5 py-2 text-sm text-[var(--sarema-ivory)] font-mono mb-2"
+      />
+      <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Lyrics</label>
+      <textarea
+        value={lyrics}
+        onChange={(e) => setLyrics(e.target.value)}
+        rows={2}
+        placeholder="(optional)"
+        className="w-full rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface)] px-2.5 py-2 text-sm text-[var(--sarema-ivory)] mb-2"
+      />
+      {conflicts.length > 0 && (
+        <p className="text-xs text-[var(--sarema-gold-soft)] mb-2">
+          Possible raga-grammar conflict — {conflicts.join(", ")} don't appear in this raga's aroh/avroh. This is
+          just a note for your judgment; composition sometimes deliberately stretches grammar.
+        </p>
+      )}
+      <button onClick={onOpenInTaalPlayer} className="text-xs rounded border border-[var(--sarema-border)] px-2 py-1 text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">
+        Check rhythmic fit & play in taal player ↑
+      </button>
+    </div>
+  );
+}
+
+export default function BandishMaker() {
+  const [ragas, setRagas] = useState<RagaLibraryEntry[]>([]);
+  const [taals, setTaals] = useState<TaalDef[]>([]);
+  const [ragaName, setRagaName] = useState("");
+  const [taalName, setTaalName] = useState("");
+  const [bpm, setBpm] = useState(60);
+  const [name, setName] = useState("");
+  const [sthayiNotation, setSthayiNotation] = useState("");
+  const [sthayiLyrics, setSthayiLyrics] = useState("");
+  const [antaraNotation, setAntaraNotation] = useState("");
+  const [antaraLyrics, setAntaraLyrics] = useState("");
+  const [allowedShorts, setAllowedShorts] = useState<Set<string>>(new Set());
+  const [saved, setSaved] = useState<SavedBandish[]>(() => loadBandishes());
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    getRagaLibrary().then((list) => {
+      setRagas(list);
+      setRagaName(list[0]?.name ?? "");
+    });
+    getTaals().then((list) => {
+      setTaals(list);
+      const teentaal = list.find((t) => t.name === "Teentaal");
+      setTaalName((teentaal ?? list[0])?.name ?? "");
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!ragaName) return;
+    Promise.all([getRagaLibraryPhrase(ragaName, "aroh"), getRagaLibraryPhrase(ragaName, "avroh")]).then(([aroh, avroh]) => {
+      setAllowedShorts(new Set([...aroh.notes.map((n) => n.short), ...avroh.notes.map((n) => n.short)]));
+    });
+  }, [ragaName]);
+
+  const sthayiConflicts = useMemo(() => findGrammarConflicts(parseSargamPhrase(sthayiNotation).items, allowedShorts), [sthayiNotation, allowedShorts]);
+  const antaraConflicts = useMemo(() => findGrammarConflicts(parseSargamPhrase(antaraNotation).items, allowedShorts), [antaraNotation, allowedShorts]);
+
+  const handleSave = () => {
+    if (!name.trim()) return;
+    const now = Date.now();
+    const entry: SavedBandish = {
+      id: selectedId ?? crypto.randomUUID(),
+      name: name.trim(),
+      raga: ragaName,
+      taal: taalName,
+      bpm,
+      sthayiNotation,
+      sthayiLyrics,
+      antaraNotation,
+      antaraLyrics,
+      createdAt: now,
+      updatedAt: now,
+    };
+    setSaved(saveBandish(entry));
+    setSelectedId(entry.id);
+  };
+
+  const loadSaved = (b: SavedBandish) => {
+    setSelectedId(b.id);
+    setName(b.name);
+    setRagaName(b.raga);
+    setTaalName(b.taal);
+    setBpm(b.bpm);
+    setSthayiNotation(b.sthayiNotation);
+    setSthayiLyrics(b.sthayiLyrics);
+    setAntaraNotation(b.antaraNotation);
+    setAntaraLyrics(b.antaraLyrics);
+  };
+
+  const newBandish = () => {
+    setSelectedId(null);
+    setName("");
+    setSthayiNotation("");
+    setSthayiLyrics("");
+    setAntaraNotation("");
+    setAntaraLyrics("");
+  };
+
+  const exportBandish = () => {
+    const payload = { name, raga: ragaName, taal: taalName, bpm, sthayiNotation, sthayiLyrics, antaraNotation, antaraLyrics };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(name || "bandish").replace(/\s+/g, "_")}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto px-6 py-8 space-y-5">
+      <div>
+        <h1 className="text-xl font-semibold text-[var(--sarema-ivory)]">Bandish Maker</h1>
+        <p className="text-sm text-[var(--sarema-ivory-dim)] mt-1">
+          Compose an original bandish from scratch — set a raga, taal, and laya, write a sthayi and antara in sargam
+          with lyrics, get an advisory raga-grammar check (never a hard block), and open either section in the taal
+          player above to check rhythmic fit and hear it on real instruments. Everything here is yours — save,
+          duplicate, version, or export it as a file.
+        </p>
+      </div>
+
+      <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-4">
+        <div className="flex flex-wrap items-end gap-3 mb-4">
+          <div>
+            <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Raga</label>
+            <select value={ragaName} onChange={(e) => setRagaName(e.target.value)} className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]">
+              {ragas.map((r) => (
+                <option key={r.name} value={r.name}>{r.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Taal</label>
+            <select value={taalName} onChange={(e) => setTaalName(e.target.value)} className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]">
+              {taals.map((t) => (
+                <option key={t.name} value={t.name}>{t.name} ({t.matras})</option>
+              ))}
+            </select>
+          </div>
+          <div className="min-w-[10rem]">
+            <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Laya — {bpm} matras/min</label>
+            <input type="range" min={30} max={160} value={bpm} onChange={(e) => setBpm(parseInt(e.target.value, 10))} className="w-full" />
+          </div>
+        </div>
+
+        <Section
+          title="Sthayi"
+          notation={sthayiNotation}
+          setNotation={setSthayiNotation}
+          lyrics={sthayiLyrics}
+          setLyrics={setSthayiLyrics}
+          conflicts={sthayiConflicts}
+          onOpenInTaalPlayer={() => setPendingPhrase(sthayiNotation, `${name || "Bandish"} — sthayi`)}
+        />
+        <Section
+          title="Antara"
+          notation={antaraNotation}
+          setNotation={setAntaraNotation}
+          lyrics={antaraLyrics}
+          setLyrics={setAntaraLyrics}
+          conflicts={antaraConflicts}
+          onOpenInTaalPlayer={() => setPendingPhrase(antaraNotation, `${name || "Bandish"} — antara`)}
+        />
+
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--sarema-border)]">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Name this bandish"
+            className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]"
+          />
+          <button onClick={handleSave} className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium">
+            <Save size={14} /> {selectedId ? "Save version" : "Save"}
+          </button>
+          <button onClick={newBandish} className="rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">
+            New
+          </button>
+          <button onClick={exportBandish} className="flex items-center gap-1 rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">
+            <Download size={14} /> Export
+          </button>
+        </div>
+      </div>
+
+      {saved.length > 0 && (
+        <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] divide-y divide-[var(--sarema-border)]">
+          {saved.map((b) => (
+            <div key={b.id} className="flex items-center gap-2 px-4 py-2.5 text-sm text-[var(--sarema-ivory)]">
+              <button onClick={() => loadSaved(b)} className="flex-1 text-left hover:text-[var(--sarema-gold)]">
+                {b.name} <span className="text-xs text-[var(--sarema-ivory-dim)]">({b.raga}, {b.taal})</span>
+              </button>
+              <button onClick={() => setSaved(duplicateBandish(b.id))} title="Duplicate" className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">
+                <Copy size={14} />
+              </button>
+              <button
+                onClick={() => {
+                  setSaved(deleteBandish(b.id));
+                  if (selectedId === b.id) newBandish();
+                }}
+                title="Delete"
+                className="text-[var(--sarema-ivory-dim)] hover:text-red-400"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
