@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Uploader from "../components/Uploader";
+import InBrowserRecorder from "../components/InBrowserRecorder";
 import WaveformPlayer, { type LoopRegion } from "../components/WaveformPlayer";
 import PitchContourChart from "../components/PitchContourChart";
 import SwarTimeline from "../components/SwarTimeline";
@@ -29,6 +30,8 @@ export default function AnalyzeApp() {
   const [audioSource, setAudioSource] = useState<"original" | "vocals" | "accompaniment">("original");
   const [loopRegion, setLoopRegion] = useState<LoopRegion | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
+  const [inputMode, setInputMode] = useState<"upload" | "record">("upload");
+  const [wasAccompanied, setWasAccompanied] = useState(false);
   const pollRef = useRef<number | null>(null);
 
   const stopPolling = useCallback(() => {
@@ -112,7 +115,16 @@ export default function AnalyzeApp() {
     setDuration(0);
     setAudioSource("original");
     setLoopRegion(null);
+    setWasAccompanied(false);
   };
+
+  const handleRecorded = useCallback(
+    (file: File, accompanied: boolean) => {
+      setWasAccompanied(accompanied);
+      handleFile(file);
+    },
+    [handleFile]
+  );
 
   const handleSeek = useCallback((time: number) => {
     setLoopRegion(null);
@@ -127,8 +139,26 @@ export default function AnalyzeApp() {
   return (
     <div className="max-w-5xl mx-auto px-6 py-8 space-y-5">
       {phase === "idle" && (
-        <div className="max-w-2xl mx-auto mt-10">
-          <Uploader onFileSelected={handleFile} />
+        <div className="max-w-2xl mx-auto mt-10 space-y-4">
+          <div className="flex justify-center gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit mx-auto">
+            <button
+              onClick={() => setInputMode("upload")}
+              className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                inputMode === "upload" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+              }`}
+            >
+              Upload a file
+            </button>
+            <button
+              onClick={() => setInputMode("record")}
+              className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                inputMode === "record" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+              }`}
+            >
+              Record here
+            </button>
+          </div>
+          {inputMode === "upload" ? <Uploader onFileSelected={handleFile} /> : <InBrowserRecorder onUse={handleRecorded} />}
         </div>
       )}
 
@@ -172,6 +202,12 @@ export default function AnalyzeApp() {
             onTimeUpdate={setCurrentTime}
           />
 
+          {wasAccompanied && (
+            <p className="text-xs text-[var(--sarema-gold-soft)] -mt-2">
+              You marked this take as accompanied — isolate the vocal stem below before trusting pitch/swara
+              detail, since the detector was built for a solo voice/instrument line.
+            </p>
+          )}
           <SeparationPanel jobId={jobId} activeSource={audioSource} onSourceChange={setAudioSource} />
 
           <TonicPanel tonic={result.tonic} onCorrect={handleTonicCorrect} />

@@ -13,7 +13,7 @@ DATASET_DIR = BACKEND_ROOT / "dataset"
 for d in (UPLOADS_DIR, RESULTS_DIR, TRAINED_MODELS_DIR, DATASET_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
-ALLOWED_EXTENSIONS = {".wav", ".mp3", ".flac", ".m4a", ".ogg"}
+ALLOWED_EXTENSIONS = {".wav", ".mp3", ".flac", ".m4a", ".ogg", ".webm"}
 MAX_UPLOAD_BYTES = int(os.environ.get("SAREMA_MAX_UPLOAD_MB", "300")) * 1024 * 1024
 
 # DSP settings
