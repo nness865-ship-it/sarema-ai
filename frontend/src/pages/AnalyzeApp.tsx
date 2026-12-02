@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Uploader from "../components/Uploader";
 import InBrowserRecorder from "../components/InBrowserRecorder";
+import TakeComparison from "../components/TakeComparison";
 import WaveformPlayer, { type LoopRegion } from "../components/WaveformPlayer";
 import PitchContourChart from "../components/PitchContourChart";
 import SwarTimeline from "../components/SwarTimeline";
@@ -219,6 +220,8 @@ export default function AnalyzeApp() {
           <SwarDistribution distribution={result.swar_distribution} />
 
           <RagaPanel candidates={result.raga_candidates} jobId={jobId} />
+
+          <TakeComparison events={result.swar_events} />
 
           <PracticeScore
             jobId={jobId}
