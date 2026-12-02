@@ -10,9 +10,10 @@ import GlossaryPage from "./pages/GlossaryPage";
 import ReviewPage from "./pages/ReviewPage";
 import EarTrainingPage from "./pages/EarTrainingPage";
 import BandishMaker from "./pages/BandishMaker";
+import PerformancePrep from "./pages/PerformancePrep";
 import { useAuth } from "./contexts/AuthContext";
 
-type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear" | "bandish";
+type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear" | "bandish" | "prep";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -116,6 +117,14 @@ export default function App() {
           >
             Bandish Maker
           </button>
+          <button
+            onClick={() => setView("prep")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "prep" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            Performance Prep
+          </button>
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
@@ -144,6 +153,8 @@ export default function App() {
           <EarTrainingPage />
         ) : view === "bandish" ? (
           <BandishMaker />
+        ) : view === "prep" ? (
+          <PerformancePrep />
         ) : (
           <GuruPage />
         )}
