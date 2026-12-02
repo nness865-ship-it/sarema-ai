@@ -7,9 +7,10 @@ import GuruPage from "./pages/GuruPage";
 import AuthPage from "./pages/AuthPage";
 import RagaLibraryPage from "./pages/RagaLibraryPage";
 import GlossaryPage from "./pages/GlossaryPage";
+import ReviewPage from "./pages/ReviewPage";
 import { useAuth } from "./contexts/AuthContext";
 
-type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary";
+type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -89,6 +90,14 @@ export default function App() {
           >
             Glossary
           </button>
+          <button
+            onClick={() => setView("review")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "review" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            Review
+          </button>
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
@@ -111,6 +120,8 @@ export default function App() {
           <RagaLibraryPage />
         ) : view === "glossary" ? (
           <GlossaryPage />
+        ) : view === "review" ? (
+          <ReviewPage />
         ) : (
           <GuruPage />
         )}

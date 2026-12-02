@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
-import { getRagaLibrary } from "../services/api";
+import { BookmarkPlus, Search } from "lucide-react";
+import { getRagaLibrary, getRagaLibraryPhrase } from "../services/api";
 import { NOTE_NAMES, noteNameToHz } from "../utils/pitch";
+import { SWAR_SHORT_MAP } from "../utils/swarShorts";
+import { addSrsItem, loadSrsItems } from "../utils/spacedRepetition";
 import RagaPhraseRow from "../components/RagaPhraseRow";
 import GlossaryTerm from "../components/GlossaryTerm";
 import type { RagaLibraryEntry } from "../types/analysis";
@@ -33,6 +35,15 @@ function currentTimeBuckets(): string[] {
 }
 
 function RagaDetail({ raga, tonicHz }: { raga: RagaLibraryEntry; tonicHz: number }) {
+  const [queued, setQueued] = useState(() => loadSrsItems().some((i) => i.id === `pakad:${raga.name}`));
+
+  const addPakadToReview = async () => {
+    const phrase = await getRagaLibraryPhrase(raga.name, "pakad");
+    const text = phrase.notes.map((n) => SWAR_SHORT_MAP[n.short]?.letter ?? n.sargam).join(" ");
+    addSrsItem("pakad", raga.name, `${raga.name} pakad`, `What's the pakad for ${raga.name}?`, text);
+    setQueued(true);
+  };
+
   return (
     <div className="mt-3 pt-3 border-t border-[var(--sarema-border)]">
       <p className="text-xs text-[var(--sarema-ivory-dim)] mb-2">
@@ -61,6 +72,13 @@ function RagaDetail({ raga, tonicHz }: { raga: RagaLibraryEntry; tonicHz: number
       <RagaPhraseRow ragaName={raga.name} phraseType="aroh" label="Aroh" tonicHz={tonicHz} />
       <RagaPhraseRow ragaName={raga.name} phraseType="avroh" label="Avroh" tonicHz={tonicHz} />
       <RagaPhraseRow ragaName={raga.name} phraseType="pakad" label="Pakad" tonicHz={tonicHz} />
+      <button
+        disabled={queued}
+        onClick={addPakadToReview}
+        className="flex items-center gap-1 text-xs rounded border border-[var(--sarema-border)] px-2 py-1 text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)] disabled:opacity-40 mb-2"
+      >
+        <BookmarkPlus size={12} /> {queued ? "In review queue" : "Add pakad to review"}
+      </button>
       <RagaPhraseRow ragaName={raga.name} phraseType="taan" label="Alankar" tonicHz={tonicHz} />
     </div>
   );

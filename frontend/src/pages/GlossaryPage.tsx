@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { BookmarkPlus, Search } from "lucide-react";
 import { getGlossary } from "../services/api";
+import { addSrsItem, loadSrsItems } from "../utils/spacedRepetition";
 import type { GlossaryTermEntry } from "../types/analysis";
 
 export default function GlossaryPage() {
   const [terms, setTerms] = useState<GlossaryTermEntry[]>([]);
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [queued, setQueued] = useState<Set<string>>(() => new Set(loadSrsItems().map((i) => i.id)));
 
   useEffect(() => {
     getGlossary().then(setTerms);
@@ -50,8 +52,18 @@ export default function GlossaryPage() {
               <div className="mt-2 pt-2 border-t border-[var(--sarema-border)]">
                 <p className="text-xs text-[var(--sarema-ivory-dim)]/80 mb-2">{t.deeper}</p>
                 {t.used_in.length > 0 && (
-                  <p className="text-xs text-[var(--sarema-gold-soft)]">Used in: {t.used_in.join(", ")}</p>
+                  <p className="text-xs text-[var(--sarema-gold-soft)] mb-2">Used in: {t.used_in.join(", ")}</p>
                 )}
+                <button
+                  disabled={queued.has(`glossary:${t.term}`)}
+                  onClick={() => {
+                    addSrsItem("glossary", t.term, t.term, `What is "${t.term}"?`, t.short);
+                    setQueued((s) => new Set(s).add(`glossary:${t.term}`));
+                  }}
+                  className="flex items-center gap-1 text-xs rounded border border-[var(--sarema-border)] px-2 py-1 text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)] disabled:opacity-40"
+                >
+                  <BookmarkPlus size={12} /> {queued.has(`glossary:${t.term}`) ? "In review queue" : "Add to review"}
+                </button>
               </div>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Drum, Pause, Play } from "lucide-react";
+import { BookmarkPlus, Drum, Pause, Play } from "lucide-react";
 import type { TaalDef } from "../types/analysis";
 import { getTaals } from "../services/api";
 import { getAudioContext } from "../utils/riyazAudio";
@@ -7,6 +7,7 @@ import { createClarityChain } from "../utils/ambience";
 import { loadSample, semitoneRatio } from "../utils/sampleBank";
 import { REAL_BOL_FILES, realBolsFor, playBol, type BolName, type RealBolName } from "../utils/tablaBols";
 import { FALLBACK_BOLS, accentGain, bolForMatra } from "../utils/tablaTheka";
+import { addSrsItem, loadSrsItems } from "../utils/spacedRepetition";
 import CycleTimeline from "./CycleTimeline";
 
 const MIN_BPM = 30;
@@ -17,6 +18,7 @@ const SPEED_PRESETS = [0.5, 1, 2, 3, 4, 8];
 export default function TaalMetronome() {
   const [taals, setTaals] = useState<TaalDef[]>([]);
   const [taalName, setTaalName] = useState<string>("");
+  const [thekaQueued, setThekaQueued] = useState<Set<string>>(() => new Set(loadSrsItems().map((i) => i.id)));
   const [bpm, setBpm] = useState(80);
   const [pitchSemitones, setPitchSemitones] = useState(0);
   const [volume, setVolume] = useState(0.8);
@@ -118,10 +120,22 @@ Real tabla stroke recordings, brightened a touch for a more open, present sound.
         so they fall back to generic sam/taali/khali/matra accent clicks instead of guessing the bol sequence.
       </p>
       {theka && (
-        <p className="text-xs text-[var(--sarema-gold-soft)]/80 mb-4">
-          "dhi", "tu" and "ka" use the closest available stroke (Dhin/Tun/Ke) as a stand-in — those exact bol
-          recordings weren't in the sample set.
-        </p>
+        <>
+          <p className="text-xs text-[var(--sarema-gold-soft)]/80 mb-2">
+            "dhi", "tu" and "ka" use the closest available stroke (Dhin/Tun/Ke) as a stand-in — those exact bol
+            recordings weren't in the sample set.
+          </p>
+          <button
+            disabled={thekaQueued.has(`theka:${taalName}`)}
+            onClick={() => {
+              addSrsItem("theka", taalName, `${taalName} theka`, `What's the theka for ${taalName}?`, theka.join(" "));
+              setThekaQueued((s) => new Set(s).add(`theka:${taalName}`));
+            }}
+            className="flex items-center gap-1 text-xs rounded border border-[var(--sarema-border)] px-2 py-1 text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)] disabled:opacity-40 mb-4"
+          >
+            <BookmarkPlus size={12} /> {thekaQueued.has(`theka:${taalName}`) ? "In review queue" : "Add theka to review"}
+          </button>
+        </>
       )}
       {!theka && <div className="mb-4" />}
 
