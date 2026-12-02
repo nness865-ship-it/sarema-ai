@@ -207,6 +207,14 @@ export async function resetGuruChat(sessionId: string): Promise<void> {
   await fetch(`${API_BASE}/guru/chat/reset?${new URLSearchParams({ session_id: sessionId })}`, { method: "POST" });
 }
 
+export async function linkRecordingToGuru(sessionId: string, jobId: string): Promise<void> {
+  await fetch(`${API_BASE}/guru/link_recording`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, job_id: jobId }),
+  });
+}
+
 export async function getGuruProgress(sessionId: string): Promise<GuruProgressEntry[]> {
   const res = await fetch(`${API_BASE}/guru/progress?${new URLSearchParams({ session_id: sessionId })}`);
   const data = await handle<{ attempts: GuruProgressEntry[] }>(res);

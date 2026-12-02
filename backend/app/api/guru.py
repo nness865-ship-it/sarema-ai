@@ -35,6 +35,11 @@ class ChatRequest(BaseModel):
     message: str
 
 
+class LinkRecordingRequest(BaseModel):
+    session_id: str
+    job_id: str
+
+
 class BuildTaalRequest(BaseModel):
     description: str
 
@@ -205,6 +210,15 @@ def guru_chat_reset(session_id: str):
 @router.get("/guru/progress")
 def guru_progress(session_id: str):
     return {"attempts": guru_store.progress_summary(session_id)}
+
+
+@router.post("/guru/link_recording")
+def guru_link_recording(req: LinkRecordingRequest):
+    """Ch.44: the learner's own explicit action (a button on the Analyze
+    page) - the Guru never reaches into a recording the learner hasn't
+    pointed it at."""
+    guru_store.set_linked_job(req.session_id, req.job_id)
+    return {"status": "linked"}
 
 
 @router.post("/guru/build_taal")

@@ -14,7 +14,8 @@ import RagaPanel from "../components/RagaPanel";
 import PracticeScore from "../components/PracticeScore";
 import TaanAndSections from "../components/TaanAndSections";
 import SeparationPanel from "../components/SeparationPanel";
-import { audioUrl, correctTonic, getResult, getStatus, startAnalysis, stemUrl, uploadAudio } from "../services/api";
+import { audioUrl, correctTonic, getResult, getStatus, linkRecordingToGuru, startAnalysis, stemUrl, uploadAudio } from "../services/api";
+import { getGuruSessionId } from "../utils/guruSession";
 import type { AnalysisResult, JobStatus } from "../types/analysis";
 
 type Phase = "idle" | "uploading" | "analyzing" | "ready" | "error";
@@ -127,6 +128,12 @@ export default function AnalyzeApp() {
     [handleFile]
   );
 
+  const discussWithGuru = useCallback(() => {
+    if (!jobId) return;
+    linkRecordingToGuru(getGuruSessionId(), jobId);
+    window.dispatchEvent(new CustomEvent("sarema:navigate", { detail: { view: "guru" } }));
+  }, [jobId]);
+
   const handleSeek = useCallback((time: number) => {
     setLoopRegion(null);
     setSeekTime(time);
@@ -188,6 +195,9 @@ export default function AnalyzeApp() {
           <div className="flex items-center justify-between">
             <h2 className="text-base text-[var(--sarema-ivory)] font-medium truncate">{filename}</h2>
             <div className="flex items-center gap-3 shrink-0">
+              <button onClick={discussWithGuru} className="text-sm text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]">
+                Discuss this with the Guru
+              </button>
               <ExportMenu jobId={jobId} />
               <button onClick={reset} className="text-sm text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]">
                 New analysis

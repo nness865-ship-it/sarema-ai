@@ -109,6 +109,20 @@ TOOL_SCHEMAS = [
     {
         "type": "function",
         "function": {
+            "name": "get_recording_observations",
+            "description": (
+                "Get the MEASURED, confidence-labeled observations from a recording the student has linked to "
+                "this conversation (via the 'Discuss this with the Guru' button on the Analyze page) - pitch "
+                "deviation from the nearest swar, how confident the detector was, and tonic confidence. Call "
+                "this whenever the student asks how their recording/performance/take went, NOT get_phrase. If "
+                "no recording is linked, it says so - don't guess or invent observations instead."
+            ),
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "build_custom_taal",
             "description": (
                 "Build a full custom taal or kaida structure (which beats, which bols, how many strokes per "
@@ -190,6 +204,45 @@ def search_knowledge_base(query: str) -> str:
     return _search_kb(query)
 
 
+def get_recording_observations(session_id: str) -> str:
+    """Ch.44: the ONLY audio-derived thing the Guru is allowed to discuss —
+    the same measured, confidence-labeled numbers the Analyze page shows,
+    pulled from the job's already-computed result. No tone/emotion/style
+    judgment is possible from this data, which is exactly the point."""
+    from app.database.repository import get_job  # local import avoids a circular import at module load
+
+    session = guru_store.get_or_create(session_id)
+    if not session.linked_job_id:
+        return json.dumps({"linked": False, "note": "No recording has been linked to this conversation yet."})
+
+    job = get_job(session.linked_job_id)
+    if not job or not job.result:
+        return json.dumps({"linked": False, "note": "The linked recording's analysis isn't available anymore."})
+
+    events = job.result.get("swar_events", [])
+    confident = [e for e in events if e.get("confidence", 0) >= 0.5]
+    low_confidence_count = len(events) - len(confident)
+    mean_abs_deviation = round(sum(abs(e.get("deviation_cents", 0)) for e in confident) / len(confident), 1) if confident else None
+
+    tonic = job.result.get("tonic", {})
+    rhythm = job.result.get("rhythm") or {}
+
+    return json.dumps(
+        {
+            "linked": True,
+            "note_count": len(events),
+            "low_confidence_note_count": low_confidence_count,
+            "mean_absolute_pitch_deviation_cents_on_confident_notes": mean_abs_deviation,
+            "tonic_confidence": tonic.get("confidence"),
+            "rhythm_detected": bool(rhythm.get("beat_times")),
+            "estimated_tempo_bpm": rhythm.get("tempo_bpm"),
+            "caveat": "This is measured pitch/timing only - it says nothing about tone quality, emotional "
+            "expression, or gharana-specific style, and a low note_count or many low-confidence notes means "
+            "noise/background instruments/an uncertain Sa made parts of this unreliable.",
+        }
+    )
+
+
 def dispatch(name: str, args: dict, session_id: str) -> tuple[str, dict | None]:
     """Executes a tool call by name. Returns (result text for the model, optional
     structured phrase payload for the API to surface to the frontend as a
@@ -208,6 +261,8 @@ def dispatch(name: str, args: dict, session_id: str) -> tuple[str, dict | None]:
         return get_taal_details(args.get("taal_name", "")), None
     if name == "get_practice_progress":
         return get_practice_progress(session_id), None
+    if name == "get_recording_observations":
+        return get_recording_observations(session_id), None
     if name == "build_custom_taal":
         return build_custom_taal_tool(args.get("description", ""))
     return json.dumps({"error": f"Unknown tool {name!r}"}), None

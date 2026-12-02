@@ -38,6 +38,7 @@ class GuruSession:
     session_id: str
     messages: list[dict[str, Any]] = field(default_factory=list)  # Ollama-style role/content dicts
     attempts: list[ExerciseAttempt] = field(default_factory=list)
+    linked_job_id: Optional[str] = None
     created_at: float = field(default_factory=time.time)
     updated_at: float = field(default_factory=time.time)
 
@@ -67,6 +68,7 @@ def get_or_create(session_id: str) -> GuruSession:
                 session_id=session_id,
                 messages=data.get("messages", []),
                 attempts=[ExerciseAttempt(**a) for a in data.get("attempts", [])],
+                linked_job_id=data.get("linked_job_id"),
                 created_at=data.get("created_at", time.time()),
                 updated_at=data.get("updated_at", time.time()),
             )
@@ -98,6 +100,16 @@ def record_attempt(session_id: str, raga: str, phrase_type: str, score: float, m
 def progress_summary(session_id: str, limit: int = 15) -> list[dict]:
     session = get_or_create(session_id)
     return [asdict(a) for a in session.attempts[-limit:]]
+
+
+def set_linked_job(session_id: str, job_id: str) -> None:
+    """Ch.44: remembers which analysis job the learner wants to discuss, so
+    the Guru's get_recording_observations tool can look up the SAME
+    measured result the Analyze page already computed, instead of either
+    re-analyzing audio or guessing from the conversation alone."""
+    session = get_or_create(session_id)
+    session.linked_job_id = job_id
+    save(session)
 
 
 def reset_session(session_id: str) -> None:
