@@ -8,6 +8,7 @@ import AlankarGenerator from "../components/AlankarGenerator";
 import TaanBuilder from "../components/TaanBuilder";
 import BolNotationEditor from "../components/BolNotationEditor";
 import Tuner from "../components/Tuner";
+import KaraokeRiyaz from "../components/KaraokeRiyaz";
 
 export default function RiyazTools() {
   return (
@@ -18,9 +19,10 @@ export default function RiyazTools() {
           Daily practice companions — a tanpura drone to sing against, a taal metronome to keep cycle, a builder for
           your own taals, a tool to reimagine a known bandish in a different taal, a phrase editor to build and save
           swara phrases, a way to fit a saved or typed phrase to a taal's matras, a generator for standard alankar
-          patterns and a builder for practice taans, a bol notation editor for tabla compositions, and a standalone
-          tuner for checking a sung or played note against your Sa. Looking for the AI tutor? That's the Guru tab
-          above.
+          patterns and a builder for practice taans, a bol notation editor for tabla compositions, a standalone
+          tuner for checking a sung or played note against your Sa, and a karaoke-style mode that plays drone/taal
+          while you record yourself and shows the pitch contour right away. Looking for the AI tutor? That's the
+          Guru tab above.
         </p>
       </div>
       <TanpuraPlayer />
@@ -33,6 +35,7 @@ export default function RiyazTools() {
       <TaanBuilder />
       <BolNotationEditor />
       <Tuner />
+      <KaraokeRiyaz />
     </div>
   );
 }
