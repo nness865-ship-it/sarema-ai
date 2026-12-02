@@ -5,6 +5,7 @@ import type {
   GuruChatResponse,
   GuruProgressEntry,
   JobStatus,
+  LyricOptions,
   MatraGrid,
   PhraseEvaluation,
   PhraseType,
@@ -270,4 +271,19 @@ export async function getRagaLibraryPhrase(ragaName: string, phraseType: PhraseT
   const params = new URLSearchParams({ phrase_type: phraseType });
   const res = await fetch(`${API_BASE}/raga/library/${encodeURIComponent(ragaName)}/phrase?${params.toString()}`);
   return handle<RagaPhrase>(res);
+}
+
+export async function getLyricOptions(): Promise<LyricOptions> {
+  const res = await fetch(`${API_BASE}/lyrics/options`);
+  return handle<LyricOptions>(res);
+}
+
+export async function generateLyrics(language: string, theme: string, ragaName?: string): Promise<string[]> {
+  const res = await fetch(`${API_BASE}/lyrics/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ language, theme, raga_name: ragaName ?? null }),
+  });
+  const data = await handle<{ lines: string[] }>(res);
+  return data.lines;
 }

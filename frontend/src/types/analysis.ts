@@ -160,6 +160,11 @@ export interface PhraseNote {
 
 export type PhraseType = "aroh" | "avroh" | "pakad" | "taan";
 
+export interface LyricOptions {
+  languages: string[];
+  themes: string[];
+}
+
 export interface RagaPhrase {
   raga: string;
   phrase_type: PhraseType;

@@ -5,6 +5,7 @@ import { parseSargamPhrase } from "../utils/sargamPhrase";
 import { findGrammarConflicts } from "../utils/ragaGrammar";
 import { findSimilarPhrases, type CorpusPhrase, type SimilarityMatch } from "../utils/originalityCheck";
 import { setPendingPhrase } from "../utils/pendingPhrase";
+import LyricAssistant from "../components/LyricAssistant";
 import { loadBandishes, saveBandish, deleteBandish, duplicateBandish, type SavedBandish } from "../utils/bandishLibrary";
 import type { RagaLibraryEntry, TaalDef } from "../types/analysis";
 
@@ -16,6 +17,7 @@ function Section({
   setLyrics,
   conflicts,
   similar,
+  ragaName,
   onOpenInTaalPlayer,
 }: {
   title: string;
@@ -25,6 +27,7 @@ function Section({
   setLyrics: (v: string) => void;
   conflicts: string[];
   similar: SimilarityMatch[];
+  ragaName?: string;
   onOpenInTaalPlayer: () => void;
 }) {
   return (
@@ -46,6 +49,9 @@ function Section({
         placeholder="(optional)"
         className="w-full rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface)] px-2.5 py-2 text-sm text-[var(--sarema-ivory)] mb-2"
       />
+      <div className="mb-2">
+        <LyricAssistant ragaName={ragaName} onInsert={(text) => setLyrics(lyrics ? `${lyrics}\n${text}` : text)} />
+      </div>
       {conflicts.length > 0 && (
         <p className="text-xs text-[var(--sarema-gold-soft)] mb-2">
           Possible raga-grammar conflict — {conflicts.join(", ")} don't appear in this raga's aroh/avroh. This is
@@ -212,6 +218,7 @@ export default function BandishMaker() {
           setLyrics={setSthayiLyrics}
           conflicts={sthayiConflicts}
           similar={sthayiSimilar}
+          ragaName={ragaName}
           onOpenInTaalPlayer={() => setPendingPhrase(sthayiNotation, `${name || "Bandish"} — sthayi`)}
         />
         <Section
@@ -222,6 +229,7 @@ export default function BandishMaker() {
           setLyrics={setAntaraLyrics}
           conflicts={antaraConflicts}
           similar={antaraSimilar}
+          ragaName={ragaName}
           onOpenInTaalPlayer={() => setPendingPhrase(antaraNotation, `${name || "Bandish"} — antara`)}
         />
 
