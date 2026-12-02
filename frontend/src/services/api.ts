@@ -3,6 +3,7 @@ import type {
   BuiltTaalMatra,
   GuruChatMessage,
   GuruChatResponse,
+  GuruMemorySnapshot,
   GuruProgressEntry,
   JobStatus,
   LyricOptions,
@@ -219,6 +220,33 @@ export async function getGuruProgress(sessionId: string): Promise<GuruProgressEn
   const res = await fetch(`${API_BASE}/guru/progress?${new URLSearchParams({ session_id: sessionId })}`);
   const data = await handle<{ attempts: GuruProgressEntry[] }>(res);
   return data.attempts;
+}
+
+export async function getGuruMemory(sessionId: string): Promise<GuruMemorySnapshot> {
+  const res = await fetch(`${API_BASE}/guru/memory?${new URLSearchParams({ session_id: sessionId })}`);
+  return handle<GuruMemorySnapshot>(res);
+}
+
+export async function setGuruMemorySettings(
+  sessionId: string,
+  memoryEnabled?: boolean,
+  goals?: string
+): Promise<GuruMemorySnapshot> {
+  const res = await fetch(`${API_BASE}/guru/memory/settings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, memory_enabled: memoryEnabled ?? null, goals: goals ?? null }),
+  });
+  return handle<GuruMemorySnapshot>(res);
+}
+
+export async function clearGuruMemory(sessionId: string): Promise<GuruMemorySnapshot> {
+  const res = await fetch(`${API_BASE}/guru/memory/clear`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId }),
+  });
+  return handle<GuruMemorySnapshot>(res);
 }
 
 export async function buildTaalFromDescription(description: string): Promise<BuiltTaalMatra[]> {

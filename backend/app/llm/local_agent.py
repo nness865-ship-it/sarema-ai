@@ -172,13 +172,23 @@ def _message_to_dict(message) -> dict:
     return entry
 
 
-def run_turn(session_id: str, history: list[dict], user_message: str) -> tuple[str, dict | None, list[dict]]:
+def run_turn(session_id: str, history: list[dict], user_message: str, goals: str = "") -> tuple[str, dict | None, list[dict]]:
     """Runs one user turn through the local model, handling any tool calls
     along the way. Returns (assistant_reply_text, side_payload_or_none,
     new_messages) where new_messages is everything to append to the stored
     history (the user turn plus any assistant/tool turns, but not the system
-    prompt, which is re-sent fresh every request)."""
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}, *history, {"role": "user", "content": user_message}]
+    prompt, which is re-sent fresh every request).
+
+    `goals` is the learner's own typed text (Ch.45 memory, opt-in) - only
+    ever what they explicitly gave the Guru, never inferred."""
+    system_prompt = SYSTEM_PROMPT
+    if goals.strip():
+        system_prompt += (
+            f"\n\nThe student has told you (and only you were told, nothing inferred) that their goals/"
+            f"preferences are: \"{goals.strip()}\". Use this naturally where relevant, but never claim to "
+            f"remember anything beyond what's stated here."
+        )
+    messages = [{"role": "system", "content": system_prompt}, *history, {"role": "user", "content": user_message}]
     new_messages: list[dict] = [{"role": "user", "content": user_message}]
 
     # Deterministic fallback, applied first so it's available even if the

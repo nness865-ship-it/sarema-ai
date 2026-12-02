@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Drum, GraduationCap, Image as ImageIcon, Mic, Play, RotateCcw, Send, Sparkles, Square, X } from "lucide-react";
+import { Database, Drum, GraduationCap, Image as ImageIcon, Mic, Play, RotateCcw, Send, Sparkles, Square, X } from "lucide-react";
+import GuruMemoryPanel from "./GuruMemoryPanel";
 import { getAudioContext } from "../utils/riyazAudio";
 import { createAmbientChain } from "../utils/ambience";
 import { loadSample } from "../utils/sampleBank";
@@ -51,6 +52,8 @@ export default function GuruChat() {
 
   const [progress, setProgress] = useState<GuruProgressEntry[]>([]);
   const [builtTaal, setBuiltTaal] = useState<BuiltTaalMatra[] | null>(null);
+
+  const [showMemory, setShowMemory] = useState(false);
 
   const [pendingImage, setPendingImage] = useState<File | null>(null);
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
@@ -246,14 +249,25 @@ export default function GuruChat() {
             )}
           </p>
         </div>
-        <button
-          onClick={startNewChat}
-          title="Start a new conversation"
-          className="flex items-center gap-1 text-[11px] text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)] shrink-0"
-        >
-          <RotateCcw size={12} /> New chat
-        </button>
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            onClick={() => setShowMemory((v) => !v)}
+            title="Memory settings"
+            className="flex items-center gap-1 text-[11px] text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]"
+          >
+            <Database size={12} /> Memory
+          </button>
+          <button
+            onClick={startNewChat}
+            title="Start a new conversation"
+            className="flex items-center gap-1 text-[11px] text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]"
+          >
+            <RotateCcw size={12} /> New chat
+          </button>
+        </div>
       </div>
+
+      {showMemory && <GuruMemoryPanel sessionId={sessionId} onClose={() => setShowMemory(false)} />}
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
         {!loadedHistory && <p className="text-xs text-[var(--sarema-ivory-dim)]/60">Loading…</p>}

@@ -39,6 +39,13 @@ class GuruSession:
     messages: list[dict[str, Any]] = field(default_factory=list)  # Ollama-style role/content dicts
     attempts: list[ExerciseAttempt] = field(default_factory=list)
     linked_job_id: Optional[str] = None
+    # Ch.45: off by default, and specifically gates anything derived from
+    # uploaded/recorded audio (practice-attempt scores) - the chat
+    # transcript itself is always kept so a conversation can continue
+    # across reloads, but memory_enabled controls persistence of
+    # audio-derived attempts plus the learner's own typed goals.
+    memory_enabled: bool = False
+    goals: str = ""
     created_at: float = field(default_factory=time.time)
     updated_at: float = field(default_factory=time.time)
 
@@ -69,6 +76,8 @@ def get_or_create(session_id: str) -> GuruSession:
                 messages=data.get("messages", []),
                 attempts=[ExerciseAttempt(**a) for a in data.get("attempts", [])],
                 linked_job_id=data.get("linked_job_id"),
+                memory_enabled=data.get("memory_enabled", False),
+                goals=data.get("goals", ""),
                 created_at=data.get("created_at", time.time()),
                 updated_at=data.get("updated_at", time.time()),
             )
@@ -100,6 +109,41 @@ def record_attempt(session_id: str, raga: str, phrase_type: str, score: float, m
 def progress_summary(session_id: str, limit: int = 15) -> list[dict]:
     session = get_or_create(session_id)
     return [asdict(a) for a in session.attempts[-limit:]]
+
+
+def set_memory_settings(session_id: str, memory_enabled: Optional[bool] = None, goals: Optional[str] = None) -> GuruSession:
+    session = get_or_create(session_id)
+    if memory_enabled is not None:
+        session.memory_enabled = memory_enabled
+    if goals is not None:
+        session.goals = goals
+    save(session)
+    return session
+
+
+def memory_snapshot(session_id: str) -> dict:
+    """Ch.45: full visibility into exactly what's stored for this learner -
+    the same data the Guru can actually use, nothing more."""
+    session = get_or_create(session_id)
+    return {
+        "memory_enabled": session.memory_enabled,
+        "goals": session.goals,
+        "message_count": len(session.messages),
+        "attempts": [asdict(a) for a in session.attempts],
+        "linked_job_id": session.linked_job_id,
+    }
+
+
+def clear_memory(session_id: str) -> None:
+    """Deletes stored goals and audio-derived attempts, but keeps the chat
+    transcript itself (a separate, always-available "reset conversation"
+    is reset_session, below) - this is specifically the Ch.45 "delete my
+    memory" control."""
+    session = get_or_create(session_id)
+    session.attempts = []
+    session.goals = ""
+    session.linked_job_id = None
+    save(session)
 
 
 def set_linked_job(session_id: str, job_id: str) -> None:

@@ -201,6 +201,14 @@ export interface GuruProgressEntry {
   extra: string[];
 }
 
+export interface GuruMemorySnapshot {
+  memory_enabled: boolean;
+  goals: string;
+  message_count: number;
+  attempts: GuruProgressEntry[];
+  linked_job_id: string | null;
+}
+
 export interface BuiltTaalMatra {
   role: "sam" | "taali" | "khali" | "none";
   bols: (string | null)[];

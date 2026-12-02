@@ -40,6 +40,16 @@ class LinkRecordingRequest(BaseModel):
     job_id: str
 
 
+class MemorySettingsRequest(BaseModel):
+    session_id: str
+    memory_enabled: Optional[bool] = None
+    goals: Optional[str] = None
+
+
+class SessionOnlyRequest(BaseModel):
+    session_id: str
+
+
 class BuildTaalRequest(BaseModel):
     description: str
 
@@ -119,7 +129,7 @@ async def evaluate_guru_attempt(
         os.unlink(tmp_path)
 
     result = evaluate_attempt(target, transcription.events)
-    if session_id:
+    if session_id and guru_store.get_or_create(session_id).memory_enabled:
         guru_store.record_attempt(
             session_id, raga=raga_name, phrase_type=phrase_type, score=result.score, missing=result.missing, extra=result.extra
         )
@@ -132,8 +142,9 @@ def guru_chat(req: ChatRequest):
         raise HTTPException(status_code=400, detail="message must not be empty")
 
     session = guru_store.get_or_create(req.session_id)
+    goals = session.goals if session.memory_enabled else ""
     try:
-        reply, side_payload, new_messages = run_turn(req.session_id, session.messages, req.message)
+        reply, side_payload, new_messages = run_turn(req.session_id, session.messages, req.message, goals)
     except Exception as exc:
         logger.error("Guru chat turn failed: %s", exc)
         raise HTTPException(
@@ -173,8 +184,9 @@ async def guru_chat_image(
         combined += f"\n\nMy question: {message.strip()}"
 
     session = guru_store.get_or_create(session_id)
+    goals = session.goals if session.memory_enabled else ""
     try:
-        reply, side_payload, new_messages = run_turn(session_id, session.messages, combined)
+        reply, side_payload, new_messages = run_turn(session_id, session.messages, combined, goals)
     except Exception as exc:
         logger.error("Guru chat turn (image) failed: %s", exc)
         raise HTTPException(
@@ -219,6 +231,27 @@ def guru_link_recording(req: LinkRecordingRequest):
     pointed it at."""
     guru_store.set_linked_job(req.session_id, req.job_id)
     return {"status": "linked"}
+
+
+@router.get("/guru/memory")
+def guru_memory(session_id: str):
+    """Ch.45: full visibility into exactly what's stored for this learner."""
+    return guru_store.memory_snapshot(session_id)
+
+
+@router.post("/guru/memory/settings")
+def guru_memory_settings(req: MemorySettingsRequest):
+    session = guru_store.set_memory_settings(req.session_id, req.memory_enabled, req.goals)
+    return guru_store.memory_snapshot(req.session_id) if session else {}
+
+
+@router.post("/guru/memory/clear")
+def guru_memory_clear(req: SessionOnlyRequest):
+    """Ch.45: delete stored goals and audio-derived practice attempts at
+    any time. The chat transcript itself has its own separate reset
+    (/guru/chat/reset) since that's a different kind of "start over"."""
+    guru_store.clear_memory(req.session_id)
+    return guru_store.memory_snapshot(req.session_id)
 
 
 @router.post("/guru/build_taal")
