@@ -18,6 +18,7 @@ from app.api.schemas import (
     SeparateRequest,
     SeparationStatusResponse,
     StatusResponse,
+    SwarCorrectRequest,
     TaalGridRequest,
     TonicCorrectRequest,
 )
@@ -170,3 +171,29 @@ def correct_raga(req: RagaCorrectRequest):
     update_job(req.job_id, feedback=job.feedback)
     logger.info("Raga feedback recorded for job %s: %s", req.job_id, req.raga_name)
     return {"status": "recorded"}
+
+
+@router.post("/swar/correct")
+def correct_swar(req: SwarCorrectRequest):
+    """Ch.38: lets a learner correct a detected note. Stored as feedback on
+    the job (same mechanism as raga corrections) rather than mutating the
+    original detection, and kept even if the job is re-analyzed (manual
+    tonic correction re-runs the pipeline but never clears job.feedback) -
+    the point is the learner's correction survives, not that the detector
+    silently "learns" from one person's single correction."""
+    job = get_job(req.job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Unknown job_id")
+    job.feedback = [f for f in job.feedback if not (f.get("type") == "swar_correction" and f.get("event_index") == req.event_index)]
+    job.feedback.append({"type": "swar_correction", "event_index": req.event_index, "corrected_short": req.corrected_short, "note": req.note})
+    update_job(req.job_id, feedback=job.feedback)
+    logger.info("Swar correction recorded for job %s event %d: %s", req.job_id, req.event_index, req.corrected_short)
+    return {"status": "recorded"}
+
+
+@router.get("/corrections")
+def get_corrections(job_id: str):
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Unknown job_id")
+    return {"feedback": job.feedback}

@@ -129,6 +129,28 @@ export async function correctRaga(jobId: string, ragaName: string, note?: string
   });
 }
 
+export async function correctSwar(jobId: string, eventIndex: number, correctedShort: string, note?: string): Promise<void> {
+  await fetch(`${API_BASE}/swar/correct`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId, event_index: eventIndex, corrected_short: correctedShort, note: note ?? null }),
+  });
+}
+
+export interface JobFeedbackEntry {
+  type: string;
+  event_index?: number;
+  corrected_short?: string;
+  raga_name?: string;
+  note?: string | null;
+}
+
+export async function getCorrections(jobId: string): Promise<JobFeedbackEntry[]> {
+  const res = await fetch(`${API_BASE}/corrections?job_id=${encodeURIComponent(jobId)}`);
+  const data = await handle<{ feedback: JobFeedbackEntry[] }>(res);
+  return data.feedback;
+}
+
 export async function getGuruRagas(): Promise<RagaInfo[]> {
   const res = await fetch(`${API_BASE}/guru/ragas`);
   return handle<RagaInfo[]>(res);

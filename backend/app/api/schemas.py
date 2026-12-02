@@ -61,3 +61,10 @@ class RagaCorrectRequest(BaseModel):
     job_id: str
     raga_name: str
     note: Optional[str] = None
+
+
+class SwarCorrectRequest(BaseModel):
+    job_id: str
+    event_index: int
+    corrected_short: str
+    note: Optional[str] = None

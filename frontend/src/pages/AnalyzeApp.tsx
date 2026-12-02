@@ -212,7 +212,7 @@ export default function AnalyzeApp() {
 
           <TonicPanel tonic={result.tonic} onCorrect={handleTonicCorrect} />
 
-          <SwarTimeline events={result.swar_events} duration={duration || result.audio.duration_seconds} onSeek={handleSeek} />
+          <SwarTimeline events={result.swar_events} duration={duration || result.audio.duration_seconds} onSeek={handleSeek} jobId={jobId} />
 
           <PitchContourChart contour={result.pitch_contour} />
 
