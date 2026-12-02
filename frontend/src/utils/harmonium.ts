@@ -47,7 +47,7 @@ export function resolveHarmoniumSample(targetHz: number): HarmoniumSample {
  * rather than letting consecutive notes ring over each other.
  */
 export function playHarmoniumNote(
-  ctx: AudioContext,
+  ctx: BaseAudioContext,
   destination: AudioNode,
   buffer: AudioBuffer,
   startTime: number,

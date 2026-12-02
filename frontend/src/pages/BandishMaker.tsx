@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Download, Save, Trash2 } from "lucide-react";
+import { Copy, Download, FileImage, Save, Trash2, Volume2 } from "lucide-react";
 import { getRagaLibrary, getRagaLibraryPhrase, getTaals } from "../services/api";
 import { parseSargamPhrase } from "../utils/sargamPhrase";
 import { findGrammarConflicts } from "../utils/ragaGrammar";
 import { findSimilarPhrases, type CorpusPhrase, type SimilarityMatch } from "../utils/originalityCheck";
 import { setPendingPhrase } from "../utils/pendingPhrase";
+import { downloadBlob, renderHarmoniumWav, renderNotationImage } from "../utils/bandishExport";
+import { NOTE_NAMES, noteNameToHz } from "../utils/pitch";
 import LyricAssistant from "../components/LyricAssistant";
 import { loadBandishes, saveBandish, deleteBandish, duplicateBandish, type SavedBandish } from "../utils/bandishLibrary";
 import type { RagaLibraryEntry, TaalDef } from "../types/analysis";
@@ -80,6 +82,10 @@ export default function BandishMaker() {
   const [ragaName, setRagaName] = useState("");
   const [taalName, setTaalName] = useState("");
   const [bpm, setBpm] = useState(60);
+  const [note, setNote] = useState("C");
+  const [octave, setOctave] = useState(3);
+  const [rendering, setRendering] = useState(false);
+  const [renderError, setRenderError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [sthayiNotation, setSthayiNotation] = useState("");
   const [sthayiLyrics, setSthayiLyrics] = useState("");
@@ -162,6 +168,37 @@ export default function BandishMaker() {
     setAntaraLyrics("");
   };
 
+  const exportNotationImage = () => {
+    const blob = renderNotationImage({
+      title: name,
+      raga: ragaName,
+      taal: taalName,
+      sthayiNotation,
+      sthayiLyrics,
+      antaraNotation,
+      antaraLyrics,
+    });
+    if (blob) downloadBlob(blob, `${(name || "bandish").replace(/\s+/g, "_")}_notation.png`);
+  };
+
+  const exportHarmoniumAudio = async () => {
+    setRenderError(null);
+    setRendering(true);
+    try {
+      const tonicHz = noteNameToHz(note, octave);
+      const blob = await renderHarmoniumWav(
+        [{ notes: parseSargamPhrase(sthayiNotation).items }, { notes: parseSargamPhrase(antaraNotation).items }],
+        tonicHz,
+        bpm
+      );
+      downloadBlob(blob, `${(name || "bandish").replace(/\s+/g, "_")}.wav`);
+    } catch (e) {
+      setRenderError(e instanceof Error ? e.message : "Couldn't render audio.");
+    } finally {
+      setRendering(false);
+    }
+  };
+
   const exportBandish = () => {
     const payload = { name, raga: ragaName, taal: taalName, bpm, sthayiNotation, sthayiLyrics, antaraNotation, antaraLyrics };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -208,6 +245,21 @@ export default function BandishMaker() {
             <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Laya — {bpm} matras/min</label>
             <input type="range" min={30} max={160} value={bpm} onChange={(e) => setBpm(parseInt(e.target.value, 10))} className="w-full" />
           </div>
+          <div>
+            <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Your Sa (for audio export)</label>
+            <div className="flex gap-1">
+              <select value={note} onChange={(e) => setNote(e.target.value)} className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]">
+                {NOTE_NAMES.map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
+              <select value={octave} onChange={(e) => setOctave(parseInt(e.target.value, 10))} className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]">
+                {[2, 3, 4].map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
 
         <Section
@@ -247,9 +299,24 @@ export default function BandishMaker() {
             New
           </button>
           <button onClick={exportBandish} className="flex items-center gap-1 rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">
-            <Download size={14} /> Export
+            <Download size={14} /> Export JSON
+          </button>
+          <button onClick={exportNotationImage} className="flex items-center gap-1 rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">
+            <FileImage size={14} /> Export notation (PNG)
+          </button>
+          <button
+            onClick={exportHarmoniumAudio}
+            disabled={rendering}
+            className="flex items-center gap-1 rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)] disabled:opacity-50"
+          >
+            <Volume2 size={14} /> {rendering ? "Rendering…" : "Render audio (harmonium, .wav)"}
           </button>
         </div>
+        {renderError && <p className="text-xs text-[var(--sarema-danger)] mt-2">{renderError}</p>}
+        <p className="text-xs text-[var(--sarema-ivory-dim)]/70 mt-2">
+          The audio render is simplified: harmonium only, one steady beat per note, no tabla and no taal-fitting
+          — not a studio mix. For the real taal-synced sound with tabla, use "Check rhythmic fit" above instead.
+        </p>
       </div>
 
       {saved.length > 0 && (
