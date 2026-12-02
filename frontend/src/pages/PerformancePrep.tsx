@@ -10,6 +10,7 @@ import {
   type RepertoireItem,
 } from "../utils/repertoire";
 import RehearsalCountIn from "../components/RehearsalCountIn";
+import PostSessionReflection from "../components/PostSessionReflection";
 import type { RagaLibraryEntry, TaalDef } from "../types/analysis";
 
 export default function PerformancePrep() {
@@ -148,6 +149,9 @@ export default function PerformancePrep() {
                   <div>
                     <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Rehearsal mode</label>
                     <RehearsalCountIn tempoBpm={item.tempoTargetBpm} matrasPerCycle={taalMatras(item.taal)} />
+                    <div className="mt-2">
+                      <PostSessionReflection context={`Performance Prep — ${item.bandishName}`} />
+                    </div>
                   </div>
 
                   <div>

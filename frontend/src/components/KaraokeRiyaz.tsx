@@ -4,6 +4,7 @@ import TanpuraPlayer from "./TanpuraPlayer";
 import TaalMetronome from "./TaalMetronome";
 import CycleTimeline from "./CycleTimeline";
 import PitchContourChart from "./PitchContourChart";
+import PostSessionReflection from "./PostSessionReflection";
 import { getTaals, detectTunerPitch } from "../services/api";
 import { parseSargamPhrase } from "../utils/sargamPhrase";
 import { fitAutomatic, TICKS_PER_MATRA } from "../utils/rhythmEngine";
@@ -216,6 +217,9 @@ export default function KaraokeRiyaz() {
             auto-align to specific notes the way the full Analyze tool does.
           </p>
           <PitchContourChart contour={contour} />
+          <div className="mt-3">
+            <PostSessionReflection context="Karaoke Riyaz" />
+          </div>
         </div>
       )}
     </div>
