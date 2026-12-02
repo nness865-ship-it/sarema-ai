@@ -4,6 +4,7 @@ import { parseSargamPhrase } from "../utils/sargamPhrase";
 import { serializePhrase } from "../utils/phraseOps";
 import { generateTaanFromSeed } from "../utils/paltaVariations";
 import { setPendingPhrase } from "../utils/pendingPhrase";
+import GlossaryTerm from "./GlossaryTerm";
 import { loadTaans, saveTaan, deleteTaan, duplicateTaan, loadTaanMarks, setTaanMark, type SavedTaan } from "../utils/taanLibrary";
 
 const PLACEHOLDER = "S R G M P";
@@ -55,7 +56,7 @@ export default function TaanBuilder() {
   return (
     <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-5">
       <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--sarema-ivory)] mb-1">
-        <Wind size={15} className="text-[var(--sarema-gold)]" /> Taan Builder
+        <Wind size={15} className="text-[var(--sarema-gold)]" /> <GlossaryTerm term="Taan">Taan</GlossaryTerm> Builder
       </h3>
       <p className="text-xs text-[var(--sarema-ivory-dim)]/70 mb-4">
         Type a short seed phrase in sargam and generate a rhythmically even taan from it, using the same palta

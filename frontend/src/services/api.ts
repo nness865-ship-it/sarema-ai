@@ -8,6 +8,7 @@ import type {
   MatraGrid,
   PhraseEvaluation,
   PhraseType,
+  GlossaryTermEntry,
   RagaInfo,
   RagaLibraryEntry,
   RagaPhrase,
@@ -246,6 +247,18 @@ export async function detectTunerPitch(chunk: Blob, tonicHz: number): Promise<Tu
   form.append("tonic_hz", String(tonicHz));
   const res = await fetch(`${API_BASE}/tuner/detect`, { method: "POST", body: form });
   return handle<TunerReading>(res);
+}
+
+let glossaryCache: Promise<GlossaryTermEntry[]> | null = null;
+
+/** The glossary is small, static reference data fetched once and reused —
+ * every GlossaryTerm popover across the app shares this one request
+ * instead of each firing its own. */
+export function getGlossary(): Promise<GlossaryTermEntry[]> {
+  if (!glossaryCache) {
+    glossaryCache = fetch(`${API_BASE}/glossary`).then((res) => handle<GlossaryTermEntry[]>(res));
+  }
+  return glossaryCache;
 }
 
 export async function getRagaLibrary(): Promise<RagaLibraryEntry[]> {

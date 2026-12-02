@@ -3,6 +3,7 @@ import { Sparkles, Copy, Trash2 } from "lucide-react";
 import { getGuruRagas, getGuruPhrase } from "../services/api";
 import { SWAR_SHORT_MAP } from "../utils/swarShorts";
 import { setPendingPhrase } from "../utils/pendingPhrase";
+import GlossaryTerm from "./GlossaryTerm";
 import { loadAlankars, saveAlankar, deleteAlankar, duplicateAlankar, type SavedAlankar } from "../utils/alankarLibrary";
 import type { RagaInfo, PhraseNote } from "../types/analysis";
 
@@ -69,7 +70,7 @@ export default function AlankarGenerator() {
   return (
     <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-5">
       <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--sarema-ivory)] mb-1">
-        <Sparkles size={15} className="text-[var(--sarema-gold)]" /> Alankar Generator
+        <Sparkles size={15} className="text-[var(--sarema-gold)]" /> <GlossaryTerm term="Alankar">Alankar</GlossaryTerm> Generator
       </h3>
       <p className="text-xs text-[var(--sarema-ivory-dim)]/70 mb-4">
         Pick a raga and generate a standard alankar (palta) pattern built mechanically from its own aroh/avroh — a

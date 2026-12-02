@@ -6,9 +6,10 @@ import RiyazTools from "./pages/RiyazTools";
 import GuruPage from "./pages/GuruPage";
 import AuthPage from "./pages/AuthPage";
 import RagaLibraryPage from "./pages/RagaLibraryPage";
+import GlossaryPage from "./pages/GlossaryPage";
 import { useAuth } from "./contexts/AuthContext";
 
-type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas";
+type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -80,6 +81,14 @@ export default function App() {
           >
             Ragas
           </button>
+          <button
+            onClick={() => setView("glossary")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "glossary" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            Glossary
+          </button>
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
@@ -94,7 +103,17 @@ export default function App() {
       </header>
 
       <main>
-        {view === "analyze" ? <AnalyzeApp /> : view === "riyaz" ? <RiyazTools /> : view === "ragas" ? <RagaLibraryPage /> : <GuruPage />}
+        {view === "analyze" ? (
+          <AnalyzeApp />
+        ) : view === "riyaz" ? (
+          <RiyazTools />
+        ) : view === "ragas" ? (
+          <RagaLibraryPage />
+        ) : view === "glossary" ? (
+          <GlossaryPage />
+        ) : (
+          <GuruPage />
+        )}
       </main>
     </div>
   );

@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { getRagaLibrary } from "../services/api";
 import { NOTE_NAMES, noteNameToHz } from "../utils/pitch";
 import RagaPhraseRow from "../components/RagaPhraseRow";
+import GlossaryTerm from "../components/GlossaryTerm";
 import type { RagaLibraryEntry } from "../types/analysis";
 
 const TIME_LABELS: Record<string, string> = {
@@ -35,8 +36,8 @@ function RagaDetail({ raga, tonicHz }: { raga: RagaLibraryEntry; tonicHz: number
   return (
     <div className="mt-3 pt-3 border-t border-[var(--sarema-border)]">
       <p className="text-xs text-[var(--sarema-ivory-dim)] mb-2">
-        Vadi: <span className="text-[var(--sarema-gold-soft)]">{raga.vadi?.display ?? "—"}</span> · Samvadi:{" "}
-        <span className="text-[var(--sarema-gold-soft)]">{raga.samvadi?.display ?? "—"}</span>
+        <GlossaryTerm term="Vadi">Vadi</GlossaryTerm>: <span className="text-[var(--sarema-gold-soft)]">{raga.vadi?.display ?? "—"}</span> ·{" "}
+        <GlossaryTerm term="Samvadi">Samvadi</GlossaryTerm>: <span className="text-[var(--sarema-gold-soft)]">{raga.samvadi?.display ?? "—"}</span>
         {raga.varjit.length > 0 && (
           <>
             {" "}

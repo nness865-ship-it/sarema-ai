@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import analysis, audio_stream, auth, guru, raga, tuner, upload
+from app.api import analysis, audio_stream, auth, glossary, guru, raga, tuner, upload
 from app.database.db import init_db
 from app.utils.config import CORS_ORIGINS
 from app.utils.logging import get_logger
@@ -26,6 +26,7 @@ app.include_router(audio_stream.router, prefix="/api", tags=["audio"])
 app.include_router(guru.router, prefix="/api", tags=["guru"])
 app.include_router(tuner.router, prefix="/api", tags=["tuner"])
 app.include_router(raga.router, prefix="/api", tags=["raga"])
+app.include_router(glossary.router, prefix="/api", tags=["glossary"])
 
 
 @app.get("/api/health")

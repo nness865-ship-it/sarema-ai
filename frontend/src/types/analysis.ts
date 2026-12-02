@@ -211,6 +211,13 @@ export interface ReimaginedMatra {
   notes: ReimaginedNote[];
 }
 
+export interface GlossaryTermEntry {
+  term: string;
+  short: string;
+  deeper: string;
+  used_in: string[];
+}
+
 export interface RagaSwarInfo {
   short: string;
   sargam: string;
