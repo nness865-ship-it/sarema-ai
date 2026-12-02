@@ -1,0 +1,248 @@
+import type {
+  AnalysisResult,
+  BuiltTaalMatra,
+  GuruChatMessage,
+  GuruChatResponse,
+  GuruProgressEntry,
+  JobStatus,
+  MatraGrid,
+  PhraseEvaluation,
+  PhraseType,
+  RagaInfo,
+  RagaPhrase,
+  ReimaginedMatra,
+  SeparationStatus,
+  TaalDef,
+  TunerReading,
+  UploadResponse,
+} from "../types/analysis";
+
+const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000/api";
+
+async function handle<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const body = await res.json();
+      detail = body.detail ?? detail;
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+  return res.json() as Promise<T>;
+}
+
+export async function uploadAudio(file: File): Promise<UploadResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: form });
+  return handle<UploadResponse>(res);
+}
+
+export async function startAnalysis(jobId: string, manualTonicHz?: number): Promise<JobStatus> {
+  const res = await fetch(`${API_BASE}/analyze`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId, manual_tonic_hz: manualTonicHz ?? null }),
+  });
+  return handle<JobStatus>(res);
+}
+
+export async function getStatus(jobId: string): Promise<JobStatus> {
+  const res = await fetch(`${API_BASE}/analyze/${jobId}/status`);
+  return handle<JobStatus>(res);
+}
+
+export async function getResult(jobId: string): Promise<{ job_id: string; status: string; result: AnalysisResult | null; error: string | null }> {
+  const res = await fetch(`${API_BASE}/analyze/${jobId}/result`);
+  return handle(res);
+}
+
+export async function correctTonic(jobId: string, tonicHz: number): Promise<JobStatus> {
+  const res = await fetch(`${API_BASE}/tonic/correct`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId, tonic_hz: tonicHz }),
+  });
+  return handle<JobStatus>(res);
+}
+
+export function audioUrl(jobId: string): string {
+  return `${API_BASE}/audio/${jobId}`;
+}
+
+export function exportUrl(): string {
+  return `${API_BASE}/export`;
+}
+
+export async function exportResult(jobId: string, format: "csv" | "json" | "sargam"): Promise<Blob> {
+  const res = await fetch(exportUrl(), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId, format }),
+  });
+  if (!res.ok) throw new Error("Export failed");
+  return res.blob();
+}
+
+export async function startSeparation(jobId: string): Promise<SeparationStatus> {
+  const res = await fetch(`${API_BASE}/separate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId }),
+  });
+  return handle<SeparationStatus>(res);
+}
+
+export async function getSeparationStatus(jobId: string): Promise<SeparationStatus> {
+  const res = await fetch(`${API_BASE}/separate/${jobId}/status`);
+  return handle<SeparationStatus>(res);
+}
+
+export function stemUrl(jobId: string, which: "vocals" | "accompaniment"): string {
+  return `${API_BASE}/audio/${jobId}/stem/${which}`;
+}
+
+export async function getTaalGrid(jobId: string, taalName: string, samTime: number): Promise<MatraGrid> {
+  const res = await fetch(`${API_BASE}/taal/grid`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId, taal_name: taalName, sam_time: samTime }),
+  });
+  return handle<MatraGrid>(res);
+}
+
+export async function getTaals(): Promise<TaalDef[]> {
+  const res = await fetch(`${API_BASE}/taals`);
+  return handle<TaalDef[]>(res);
+}
+
+export async function correctRaga(jobId: string, ragaName: string, note?: string): Promise<void> {
+  await fetch(`${API_BASE}/raga/correct`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId, raga_name: ragaName, note: note ?? null }),
+  });
+}
+
+export async function getGuruRagas(): Promise<RagaInfo[]> {
+  const res = await fetch(`${API_BASE}/guru/ragas`);
+  return handle<RagaInfo[]>(res);
+}
+
+export async function getGuruPhrase(ragaName: string, phraseType: PhraseType): Promise<RagaPhrase> {
+  const params = new URLSearchParams({ raga_name: ragaName, phrase_type: phraseType });
+  const res = await fetch(`${API_BASE}/guru/phrase?${params.toString()}`);
+  return handle<RagaPhrase>(res);
+}
+
+export async function evaluateGuruAttempt(
+  recording: Blob,
+  tonicHz: number,
+  ragaName: string,
+  phraseType: PhraseType,
+  sessionId?: string
+): Promise<PhraseEvaluation> {
+  const form = new FormData();
+  form.append("file", recording, "attempt.webm");
+  form.append("tonic_hz", String(tonicHz));
+  form.append("raga_name", ragaName);
+  form.append("phrase_type", phraseType);
+  if (sessionId) form.append("session_id", sessionId);
+  const res = await fetch(`${API_BASE}/guru/evaluate`, { method: "POST", body: form });
+  return handle<PhraseEvaluation>(res);
+}
+
+export async function sendGuruChatMessage(sessionId: string, message: string): Promise<GuruChatResponse> {
+  const res = await fetch(`${API_BASE}/guru/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, message }),
+  });
+  return handle<GuruChatResponse>(res);
+}
+
+export async function sendGuruChatImage(sessionId: string, image: Blob, message: string): Promise<GuruChatResponse> {
+  const form = new FormData();
+  form.append("file", image, image instanceof File ? image.name : "image.jpg");
+  form.append("session_id", sessionId);
+  form.append("message", message);
+  const res = await fetch(`${API_BASE}/guru/chat/image`, { method: "POST", body: form });
+  return handle<GuruChatResponse>(res);
+}
+
+export async function getGuruChatHistory(sessionId: string): Promise<GuruChatMessage[]> {
+  const res = await fetch(`${API_BASE}/guru/chat/history?${new URLSearchParams({ session_id: sessionId })}`);
+  const data = await handle<{ messages: GuruChatMessage[] }>(res);
+  return data.messages;
+}
+
+export async function resetGuruChat(sessionId: string): Promise<void> {
+  await fetch(`${API_BASE}/guru/chat/reset?${new URLSearchParams({ session_id: sessionId })}`, { method: "POST" });
+}
+
+export async function getGuruProgress(sessionId: string): Promise<GuruProgressEntry[]> {
+  const res = await fetch(`${API_BASE}/guru/progress?${new URLSearchParams({ session_id: sessionId })}`);
+  const data = await handle<{ attempts: GuruProgressEntry[] }>(res);
+  return data.attempts;
+}
+
+export async function buildTaalFromDescription(description: string): Promise<BuiltTaalMatra[]> {
+  const res = await fetch(`${API_BASE}/guru/build_taal`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ description }),
+  });
+  const data = await handle<{ matras: BuiltTaalMatra[] }>(res);
+  return data.matras;
+}
+
+export interface AuthResponse {
+  token: string;
+  username: string;
+  display_name: string;
+}
+
+export async function registerUser(username: string, password: string, displayName?: string): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password, display_name: displayName || null }),
+  });
+  return handle<AuthResponse>(res);
+}
+
+export async function loginUser(username: string, password: string): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  return handle<AuthResponse>(res);
+}
+
+export async function getMe(token: string): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return handle<AuthResponse>(res);
+}
+
+export async function reimagineBandish(description: string, targetTaal: string): Promise<ReimaginedMatra[]> {
+  const res = await fetch(`${API_BASE}/guru/reimagine_bandish`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ description, target_taal: targetTaal }),
+  });
+  const data = await handle<{ matras: ReimaginedMatra[] }>(res);
+  return data.matras;
+}
+
+export async function detectTunerPitch(chunk: Blob, tonicHz: number): Promise<TunerReading> {
+  const form = new FormData();
+  form.append("file", chunk, "chunk.webm");
+  form.append("tonic_hz", String(tonicHz));
+  const res = await fetch(`${API_BASE}/tuner/detect`, { method: "POST", body: form });
+  return handle<TunerReading>(res);
+}

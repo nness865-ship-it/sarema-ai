@@ -1,0 +1,211 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import Uploader from "../components/Uploader";
+import WaveformPlayer, { type LoopRegion } from "../components/WaveformPlayer";
+import PitchContourChart from "../components/PitchContourChart";
+import SwarTimeline from "../components/SwarTimeline";
+import SwarDistribution from "../components/SwarDistribution";
+import TonicPanel from "../components/TonicPanel";
+import ExperimentalNotice from "../components/ExperimentalNotice";
+import ProgressIndicator from "../components/ProgressIndicator";
+import ExportMenu from "../components/ExportMenu";
+import RagaPanel from "../components/RagaPanel";
+import PracticeScore from "../components/PracticeScore";
+import TaanAndSections from "../components/TaanAndSections";
+import SeparationPanel from "../components/SeparationPanel";
+import { audioUrl, correctTonic, getResult, getStatus, startAnalysis, stemUrl, uploadAudio } from "../services/api";
+import type { AnalysisResult, JobStatus } from "../types/analysis";
+
+type Phase = "idle" | "uploading" | "analyzing" | "ready" | "error";
+
+export default function AnalyzeApp() {
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [filename, setFilename] = useState<string>("");
+  const [status, setStatus] = useState<JobStatus | null>(null);
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [seekTime, setSeekTime] = useState<number | null>(null);
+  const [duration, setDuration] = useState(0);
+  const [audioSource, setAudioSource] = useState<"original" | "vocals" | "accompaniment">("original");
+  const [loopRegion, setLoopRegion] = useState<LoopRegion | null>(null);
+  const [currentTime, setCurrentTime] = useState(0);
+  const pollRef = useRef<number | null>(null);
+
+  const stopPolling = useCallback(() => {
+    if (pollRef.current) {
+      window.clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  }, []);
+
+  const pollJob = useCallback(
+    (id: string) => {
+      stopPolling();
+      pollRef.current = window.setInterval(async () => {
+        try {
+          const s = await getStatus(id);
+          setStatus(s);
+          if (s.status === "completed") {
+            stopPolling();
+            const r = await getResult(id);
+            setResult(r.result);
+            setPhase("ready");
+          } else if (s.status === "failed") {
+            stopPolling();
+            setErrorMsg(s.error ?? "Analysis failed");
+            setPhase("error");
+          }
+        } catch (e) {
+          stopPolling();
+          setErrorMsg(e instanceof Error ? e.message : String(e));
+          setPhase("error");
+        }
+      }, 800);
+    },
+    [stopPolling]
+  );
+
+  useEffect(() => () => stopPolling(), [stopPolling]);
+
+  const handleFile = useCallback(
+    async (file: File) => {
+      setPhase("uploading");
+      setErrorMsg(null);
+      setResult(null);
+      setFilename(file.name);
+      try {
+        const up = await uploadAudio(file);
+        setJobId(up.job_id);
+        setPhase("analyzing");
+        await startAnalysis(up.job_id);
+        pollJob(up.job_id);
+      } catch (e) {
+        setErrorMsg(e instanceof Error ? e.message : String(e));
+        setPhase("error");
+      }
+    },
+    [pollJob]
+  );
+
+  const handleTonicCorrect = useCallback(
+    async (hz: number) => {
+      if (!jobId) return;
+      setPhase("analyzing");
+      try {
+        await correctTonic(jobId, hz);
+        pollJob(jobId);
+      } catch (e) {
+        setErrorMsg(e instanceof Error ? e.message : String(e));
+        setPhase("error");
+      }
+    },
+    [jobId, pollJob]
+  );
+
+  const reset = () => {
+    stopPolling();
+    setPhase("idle");
+    setJobId(null);
+    setResult(null);
+    setStatus(null);
+    setErrorMsg(null);
+    setDuration(0);
+    setAudioSource("original");
+    setLoopRegion(null);
+  };
+
+  const handleSeek = useCallback((time: number) => {
+    setLoopRegion(null);
+    setSeekTime(time);
+  }, []);
+
+  const handlePractice = useCallback((start: number, end: number) => {
+    setLoopRegion({ start, end });
+    setSeekTime(start);
+  }, []);
+
+  return (
+    <div className="max-w-5xl mx-auto px-6 py-8 space-y-5">
+      {phase === "idle" && (
+        <div className="max-w-2xl mx-auto mt-10">
+          <Uploader onFileSelected={handleFile} />
+        </div>
+      )}
+
+      {phase === "uploading" && (
+        <div className="max-w-2xl mx-auto mt-10 text-center text-[var(--sarema-ivory-dim)]">Uploading {filename}…</div>
+      )}
+
+      {phase === "analyzing" && (
+        <div className="max-w-2xl mx-auto mt-10 space-y-3">
+          <p className="text-center text-[var(--sarema-ivory-dim)]">Analyzing {filename}</p>
+          <ProgressIndicator stage={status?.stage ?? "queued"} progress={status?.progress ?? 0} />
+        </div>
+      )}
+
+      {phase === "error" && (
+        <div className="max-w-2xl mx-auto mt-10 space-y-4">
+          <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-4 text-[var(--sarema-danger)]">
+            {errorMsg}
+          </div>
+          <Uploader onFileSelected={handleFile} />
+        </div>
+      )}
+
+      {phase === "ready" && result && jobId && (
+        <>
+          <div className="flex items-center justify-between">
+            <h2 className="text-base text-[var(--sarema-ivory)] font-medium truncate">{filename}</h2>
+            <div className="flex items-center gap-3 shrink-0">
+              <ExportMenu jobId={jobId} />
+              <button onClick={reset} className="text-sm text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]">
+                New analysis
+              </button>
+            </div>
+          </div>
+
+          <WaveformPlayer
+            audioUrl={audioSource === "original" ? audioUrl(jobId) : stemUrl(jobId, audioSource)}
+            seekToTime={seekTime}
+            loopRegion={loopRegion}
+            onReady={setDuration}
+            onTimeUpdate={setCurrentTime}
+          />
+
+          <SeparationPanel jobId={jobId} activeSource={audioSource} onSourceChange={setAudioSource} />
+
+          <TonicPanel tonic={result.tonic} onCorrect={handleTonicCorrect} />
+
+          <SwarTimeline events={result.swar_events} duration={duration || result.audio.duration_seconds} onSeek={handleSeek} />
+
+          <PitchContourChart contour={result.pitch_contour} />
+
+          <SwarDistribution distribution={result.swar_distribution} />
+
+          <RagaPanel candidates={result.raga_candidates} jobId={jobId} />
+
+          <PracticeScore
+            jobId={jobId}
+            events={result.swar_events}
+            rhythm={result.rhythm}
+            knownTaals={result.known_taals}
+            duration={duration || result.audio.duration_seconds}
+            currentTime={currentTime}
+            onSeek={handleSeek}
+          />
+
+          <TaanAndSections
+            taans={result.taan_candidates}
+            sections={result.sections}
+            events={result.swar_events}
+            currentTime={currentTime}
+            onSeek={handleSeek}
+            onPractice={handlePractice}
+          />
+
+          <ExperimentalNotice modules={result.experimental_modules} />
+        </>
+      )}
+    </div>
+  );
+}

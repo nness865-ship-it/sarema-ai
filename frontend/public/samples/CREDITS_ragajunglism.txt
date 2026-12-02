@@ -1,0 +1,6 @@
+Per-key tanpura recordings (tanpura_keys/*.mp3) sourced from:
+https://ragajunglism.org/wot/tanpuras/ ("Tanpura Samples: 26 Divine Indian Drones")
+Author states these are "100% open-access"; used here with the user's
+explicit direction after being told the site does not state an explicit
+redistribution license (no CC0/MIT grant found). Files trimmed to a 30s
+loop excerpt from the original long-form recordings for app use.

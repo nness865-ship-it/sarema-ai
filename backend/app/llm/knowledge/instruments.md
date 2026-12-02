@@ -1,0 +1,11 @@
+# Instruments
+
+- **Tanpura**: a long-necked, unfretted drone instrument with (usually) four strings tuned to Pa-Sa-Sa-Sa or Ma-Sa-Sa-Sa (depending on the raga), plucked continuously in a cycle to provide a constant harmonic reference against which the main performer tunes and resolves every phrase. It produces no melody of its own, only the drone.
+- **Tabla**: a pair of hand drums — the smaller, higher-pitched dayan (treble drum) and the larger bayan (bass drum) — that together produce the full vocabulary of bols (Dha, Dhin, Na, Tin, Ta, Ge, Ke, and many more) used to play taal theka and rhythmic improvisation. The dayan is tuned to the performance's Sa.
+- **Sitar**: a long-necked plucked lute with movable frets, sympathetic strings that resonate underneath the played strings (adding a characteristic shimmer), and a gourd resonator; capable of extensive meend by pulling the string sideways across the fret.
+- **Sarod**: a fretless plucked lute with a metal fingerboard, played with a plectrum, known for a deep, resonant, somewhat darker tone than the sitar and for very smooth, continuous meend since there are no frets to stop the glide.
+- **Bansuri**: a side-blown bamboo flute, the primary wind instrument of Hindustani classical music, prized for its breathy, vocal-like quality, especially suited to meend.
+- **Sarangi**: a bowed, fretless short-necked instrument with multiple sympathetic strings, traditionally used to accompany vocalists because its continuous bowed tone and fretless fingerboard let it mimic the human voice's glides very closely.
+- **Harmonium**: a hand-pumped, keyboard reed instrument imported and adapted into Indian music; widely used (sometimes controversially, since it is fixed-pitch and can't produce meend) as vocal accompaniment and for teaching.
+- **Santoor**: a trapezoidal hammered dulcimer, originally a folk instrument from Kashmir, adapted into Hindustani classical performance with a bright, cascading, shimmering tone.
+- **Voice**: the human voice is the central instrument of Hindustani classical music in both khayal and dhrupad; vocal technique must produce meend, gamak, and taans with full control, and vocalists are typically trained to sing in a comfortable Sa (their own natural pitch) rather than any fixed absolute pitch, unlike Western classical convention.

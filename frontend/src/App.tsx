@@ -1,0 +1,90 @@
+import { useEffect, useState } from "react";
+import { LogOut, Music4 } from "lucide-react";
+import LandingPage from "./pages/LandingPage";
+import AnalyzeApp from "./pages/AnalyzeApp";
+import RiyazTools from "./pages/RiyazTools";
+import GuruPage from "./pages/GuruPage";
+import AuthPage from "./pages/AuthPage";
+import { useAuth } from "./contexts/AuthContext";
+
+type View = "landing" | "analyze" | "riyaz" | "guru";
+
+export default function App() {
+  const { user, loading, logout } = useAuth();
+  const [view, setView] = useState<View>("landing");
+
+  // Lets a component elsewhere in the tree (e.g. the Guru chat, after
+  // building a custom taal) switch the active page without any shared
+  // routing/context — it just dispatches this event and we pick it up here.
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ view?: View }>).detail;
+      if (detail?.view) setView(detail.view);
+    };
+    window.addEventListener("sarema:navigate", handler);
+    return () => window.removeEventListener("sarema:navigate", handler);
+  }, []);
+
+  if (loading) {
+    return <div className="min-h-screen" />;
+  }
+
+  if (!user) {
+    return <AuthPage />;
+  }
+
+  if (view === "landing") {
+    return (
+      <LandingPage onAnalyze={() => setView("analyze")} onRiyaz={() => setView("riyaz")} onGuru={() => setView("guru")} />
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-20 border-b border-[var(--sarema-border)]/70 px-6 py-3.5 flex items-center justify-between bg-[var(--sarema-bg)]/85 backdrop-blur-md">
+        <button onClick={() => setView("landing")} className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
+          <Music4 className="text-[var(--sarema-gold)]" size={20} />
+          <span className="font-display text-base font-medium tracking-wide text-[var(--sarema-ivory)]">SaReMa AI</span>
+        </button>
+        <nav className="flex items-center gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1">
+          <button
+            onClick={() => setView("analyze")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "analyze" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            Analyze
+          </button>
+          <button
+            onClick={() => setView("riyaz")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "riyaz" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            Riyaz Tools
+          </button>
+          <button
+            onClick={() => setView("guru")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "guru" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            Guru
+          </button>
+        </nav>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
+          <button
+            onClick={logout}
+            title="Log out"
+            className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border border-[var(--sarema-border)] text-[var(--sarema-ivory-dim)] hover:border-[var(--sarema-danger)]/50 hover:text-[var(--sarema-danger)]"
+          >
+            <LogOut size={13} /> Log out
+          </button>
+        </div>
+      </header>
+
+      <main>{view === "analyze" ? <AnalyzeApp /> : view === "riyaz" ? <RiyazTools /> : <GuruPage />}</main>
+    </div>
+  );
+}

@@ -1,0 +1,22 @@
+# SaReMa AI backend — Phase 1 (DSP foundation, no trained ML models yet)
+# Python 3.11 required (torch/numba/librosa wheels not yet available for 3.14)
+
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.10.4
+
+numpy==1.26.4
+scipy==1.13.1
+librosa==0.10.2.post1
+soundfile==0.12.1
+audioread==3.0.1
+
+aiofiles==24.1.0
+
+# Guru tutor — local LLM via Ollama (no API key, runs on-device)
+ollama==0.6.3
+
+# Accounts
+bcrypt==5.1.0
+pyjwt==2.15.1

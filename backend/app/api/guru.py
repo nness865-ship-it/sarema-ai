@@ -1,0 +1,225 @@
+"""API for the Guru raga tutor: lists ragas, hands out a phrase to practice,
+and evaluates a recorded attempt against it.
+
+Evaluation reuses the same pitch-tracking/swar-transcription pipeline as the
+main analysis feature, just pointed at a short recorded phrase with a
+user-supplied tonic instead of a full performance.
+"""
+
+import os
+import tempfile
+from dataclasses import asdict
+from typing import Optional
+
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
+
+from app.analysis.phrase_evaluation import evaluate_attempt
+from app.analysis.raga_phrases import PHRASE_TYPES, get_phrase, list_ragas
+from app.audio.pitch_detection import track_pitch
+from app.audio.preprocessing import load_audio
+from app.analysis.swar_transcription import transcribe_swars
+from app.database import guru_store
+from app.llm.bandish_resetter_agent import BandishResetError, reimagine_bandish
+from app.llm.local_agent import run_turn
+from app.llm.taal_builder_agent import TaalGenerationError, generate_taal_structure
+from app.llm.vision import describe_image
+from app.utils.logging import get_logger
+
+router = APIRouter()
+logger = get_logger(__name__)
+
+
+class ChatRequest(BaseModel):
+    session_id: str
+    message: str
+
+
+class BuildTaalRequest(BaseModel):
+    description: str
+
+
+class ReimagineBandishRequest(BaseModel):
+    description: str
+    target_taal: str
+
+
+def _split_side_payload(side_payload: Optional[dict]) -> tuple[Optional[dict], Optional[list]]:
+    """The Guru's tool loop can hand back one of a few different kinds of
+    structured result (a phrase exercise, a built custom taal); split that
+    into the separate response fields the frontend expects."""
+    if not side_payload:
+        return None, None
+    kind = side_payload.get("kind")
+    data = side_payload.get("data")
+    if kind == "exercise":
+        return data, None
+    if kind == "custom_taal":
+        return None, (data or {}).get("matras")
+    return None, None
+
+
+@router.get("/guru/ragas")
+def get_ragas():
+    return [
+        {"name": r.name, "thaat": r.thaat, "jati": r.jati, "notes": r.notes}
+        for r in list_ragas()
+    ]
+
+
+@router.get("/guru/phrase")
+def get_raga_phrase(raga_name: str, phrase_type: str = "pakad"):
+    if phrase_type not in PHRASE_TYPES:
+        raise HTTPException(status_code=400, detail=f"phrase_type must be one of {PHRASE_TYPES}")
+    try:
+        notes = get_phrase(raga_name, phrase_type)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {
+        "raga": raga_name,
+        "phrase_type": phrase_type,
+        "notes": [asdict(n) for n in notes],
+    }
+
+
+@router.post("/guru/evaluate")
+async def evaluate_guru_attempt(
+    file: UploadFile = File(...),
+    tonic_hz: float = Form(...),
+    raga_name: str = Form(...),
+    phrase_type: str = Form("pakad"),
+    session_id: Optional[str] = Form(None),
+):
+    if tonic_hz <= 0:
+        raise HTTPException(status_code=400, detail="tonic_hz must be positive")
+    if phrase_type not in PHRASE_TYPES:
+        raise HTTPException(status_code=400, detail=f"phrase_type must be one of {PHRASE_TYPES}")
+    try:
+        target = get_phrase(raga_name, phrase_type)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    suffix = os.path.splitext(file.filename or "")[1] or ".webm"
+    fd, tmp_path = tempfile.mkstemp(suffix=suffix)
+    try:
+        with os.fdopen(fd, "wb") as tmp:
+            tmp.write(await file.read())
+        audio = load_audio(tmp_path)
+        pitch_track = track_pitch(audio.y, audio.sr)
+        transcription = transcribe_swars(pitch_track, tonic_hz)
+    except Exception as exc:
+        logger.warning("Guru evaluation failed to analyze recording: %s", exc)
+        raise HTTPException(status_code=422, detail="Couldn't analyze that recording — try again with a clearer take.") from exc
+    finally:
+        os.unlink(tmp_path)
+
+    result = evaluate_attempt(target, transcription.events)
+    if session_id:
+        guru_store.record_attempt(
+            session_id, raga=raga_name, phrase_type=phrase_type, score=result.score, missing=result.missing, extra=result.extra
+        )
+    return asdict(result)
+
+
+@router.post("/guru/chat")
+def guru_chat(req: ChatRequest):
+    if not req.message.strip():
+        raise HTTPException(status_code=400, detail="message must not be empty")
+
+    session = guru_store.get_or_create(req.session_id)
+    try:
+        reply, side_payload, new_messages = run_turn(req.session_id, session.messages, req.message)
+    except Exception as exc:
+        logger.error("Guru chat turn failed: %s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't reach the local model. Make sure Ollama is running (`ollama serve`) and the model is pulled.",
+        ) from exc
+
+    session.messages.extend(new_messages)
+    guru_store.save(session)
+    exercise, built_taal = _split_side_payload(side_payload)
+    return {"reply": reply, "exercise": exercise, "built_taal": built_taal}
+
+
+@router.post("/guru/chat/image")
+async def guru_chat_image(
+    file: UploadFile = File(...),
+    session_id: str = Form(...),
+    message: str = Form(""),
+):
+    suffix = os.path.splitext(file.filename or "")[1] or ".jpg"
+    fd, tmp_path = tempfile.mkstemp(suffix=suffix)
+    try:
+        with os.fdopen(fd, "wb") as tmp:
+            tmp.write(await file.read())
+        try:
+            description = describe_image(tmp_path, message)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Couldn't reach the local vision model. Make sure Ollama is running and `llava:7b` is pulled.",
+            ) from exc
+    finally:
+        os.unlink(tmp_path)
+
+    combined = f"[I shared an image. What's in it: {description}]"
+    if message.strip():
+        combined += f"\n\nMy question: {message.strip()}"
+
+    session = guru_store.get_or_create(session_id)
+    try:
+        reply, side_payload, new_messages = run_turn(session_id, session.messages, combined)
+    except Exception as exc:
+        logger.error("Guru chat turn (image) failed: %s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't reach the local model. Make sure Ollama is running (`ollama serve`) and the model is pulled.",
+        ) from exc
+
+    # Store the clean, user-facing text in history (not the full prompt the
+    # model actually saw, which includes the raw vision description).
+    display_text = message.strip() or "(shared an image)"
+    if new_messages and new_messages[0].get("role") == "user":
+        new_messages[0]["content"] = f"📷 {display_text}"
+
+    session.messages.extend(new_messages)
+    guru_store.save(session)
+    exercise, built_taal = _split_side_payload(side_payload)
+    return {"reply": reply, "exercise": exercise, "built_taal": built_taal, "image_description": description}
+
+
+@router.get("/guru/chat/history")
+def guru_chat_history(session_id: str):
+    session = guru_store.get_or_create(session_id)
+    visible = [m for m in session.messages if m.get("role") in ("user", "assistant") and m.get("content")]
+    return {"messages": visible}
+
+
+@router.post("/guru/chat/reset")
+def guru_chat_reset(session_id: str):
+    guru_store.reset_session(session_id)
+    return {"status": "ok"}
+
+
+@router.get("/guru/progress")
+def guru_progress(session_id: str):
+    return {"attempts": guru_store.progress_summary(session_id)}
+
+
+@router.post("/guru/build_taal")
+def guru_build_taal(req: BuildTaalRequest):
+    try:
+        matras = generate_taal_structure(req.description)
+    except TaalGenerationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"matras": matras}
+
+
+@router.post("/guru/reimagine_bandish")
+def guru_reimagine_bandish(req: ReimagineBandishRequest):
+    try:
+        matras = reimagine_bandish(req.description, req.target_taal)
+    except BandishResetError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"matras": matras}
