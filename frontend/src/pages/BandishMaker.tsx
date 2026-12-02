@@ -3,6 +3,7 @@ import { Copy, Download, Save, Trash2 } from "lucide-react";
 import { getRagaLibrary, getRagaLibraryPhrase, getTaals } from "../services/api";
 import { parseSargamPhrase } from "../utils/sargamPhrase";
 import { findGrammarConflicts } from "../utils/ragaGrammar";
+import { findSimilarPhrases, type CorpusPhrase, type SimilarityMatch } from "../utils/originalityCheck";
 import { setPendingPhrase } from "../utils/pendingPhrase";
 import { loadBandishes, saveBandish, deleteBandish, duplicateBandish, type SavedBandish } from "../utils/bandishLibrary";
 import type { RagaLibraryEntry, TaalDef } from "../types/analysis";
@@ -14,6 +15,7 @@ function Section({
   lyrics,
   setLyrics,
   conflicts,
+  similar,
   onOpenInTaalPlayer,
 }: {
   title: string;
@@ -22,6 +24,7 @@ function Section({
   lyrics: string;
   setLyrics: (v: string) => void;
   conflicts: string[];
+  similar: SimilarityMatch[];
   onOpenInTaalPlayer: () => void;
 }) {
   return (
@@ -49,6 +52,15 @@ function Section({
           just a note for your judgment; composition sometimes deliberately stretches grammar.
         </p>
       )}
+      {similar.length > 0 && (
+        <p className="text-xs text-[var(--sarema-ivory-dim)] mb-2">
+          Leans on this raga's reference material — {similar
+            .slice(0, 2)
+            .map((m) => `${m.runLength} notes in a row match its ${m.label}`)
+            .join("; ")}. Only a comparison against this app's own reference phrases for the raga, not a
+          plagiarism or copyright check — plenty of real compositions echo the pakad closely on purpose.
+        </p>
+      )}
       <button onClick={onOpenInTaalPlayer} className="text-xs rounded border border-[var(--sarema-border)] px-2 py-1 text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">
         Check rhythmic fit & play in taal player ↑
       </button>
@@ -68,6 +80,7 @@ export default function BandishMaker() {
   const [antaraNotation, setAntaraNotation] = useState("");
   const [antaraLyrics, setAntaraLyrics] = useState("");
   const [allowedShorts, setAllowedShorts] = useState<Set<string>>(new Set());
+  const [corpus, setCorpus] = useState<CorpusPhrase[]>([]);
   const [saved, setSaved] = useState<SavedBandish[]>(() => loadBandishes());
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -88,10 +101,19 @@ export default function BandishMaker() {
     Promise.all([getRagaLibraryPhrase(ragaName, "aroh"), getRagaLibraryPhrase(ragaName, "avroh")]).then(([aroh, avroh]) => {
       setAllowedShorts(new Set([...aroh.notes.map((n) => n.short), ...avroh.notes.map((n) => n.short)]));
     });
+    Promise.all(
+      (["aroh", "avroh", "pakad", "taan"] as const).map((type) =>
+        getRagaLibraryPhrase(ragaName, type)
+          .then((p): CorpusPhrase => ({ label: type, shorts: p.notes.map((n) => n.short) }))
+          .catch((): CorpusPhrase => ({ label: type, shorts: [] }))
+      )
+    ).then(setCorpus);
   }, [ragaName]);
 
   const sthayiConflicts = useMemo(() => findGrammarConflicts(parseSargamPhrase(sthayiNotation).items, allowedShorts), [sthayiNotation, allowedShorts]);
   const antaraConflicts = useMemo(() => findGrammarConflicts(parseSargamPhrase(antaraNotation).items, allowedShorts), [antaraNotation, allowedShorts]);
+  const sthayiSimilar = useMemo(() => findSimilarPhrases(parseSargamPhrase(sthayiNotation).items, corpus), [sthayiNotation, corpus]);
+  const antaraSimilar = useMemo(() => findSimilarPhrases(parseSargamPhrase(antaraNotation).items, corpus), [antaraNotation, corpus]);
 
   const handleSave = () => {
     if (!name.trim()) return;
@@ -151,9 +173,10 @@ export default function BandishMaker() {
         <h1 className="text-xl font-semibold text-[var(--sarema-ivory)]">Bandish Maker</h1>
         <p className="text-sm text-[var(--sarema-ivory-dim)] mt-1">
           Compose an original bandish from scratch — set a raga, taal, and laya, write a sthayi and antara in sargam
-          with lyrics, get an advisory raga-grammar check (never a hard block), and open either section in the taal
-          player above to check rhythmic fit and hear it on real instruments. Everything here is yours — save,
-          duplicate, version, or export it as a file.
+          with lyrics, get an advisory raga-grammar check and a similarity note against this raga's own reference
+          phrases (neither is ever a hard block or a plagiarism verdict — just a prompt for your own judgment), and
+          open either section in the taal player above to check rhythmic fit and hear it on real instruments.
+          Everything here is yours — save, duplicate, version, or export it as a file.
         </p>
       </div>
 
@@ -188,6 +211,7 @@ export default function BandishMaker() {
           lyrics={sthayiLyrics}
           setLyrics={setSthayiLyrics}
           conflicts={sthayiConflicts}
+          similar={sthayiSimilar}
           onOpenInTaalPlayer={() => setPendingPhrase(sthayiNotation, `${name || "Bandish"} — sthayi`)}
         />
         <Section
@@ -197,6 +221,7 @@ export default function BandishMaker() {
           lyrics={antaraLyrics}
           setLyrics={setAntaraLyrics}
           conflicts={antaraConflicts}
+          similar={antaraSimilar}
           onOpenInTaalPlayer={() => setPendingPhrase(antaraNotation, `${name || "Bandish"} — antara`)}
         />
 
