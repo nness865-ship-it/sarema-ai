@@ -5,6 +5,8 @@
  * practice attempt (what felt right, what to fix) rather than a recording
  * — recording itself happens in Karaoke Riyaz or the Analyze tool, and the
  * learner logs how it went here. Never auto-ranked good/bad, per spec. */
+import { reportSaveFailure } from "./saveFeedback";
+
 export interface RepertoireTake {
   id: string;
   createdAt: number;
@@ -37,8 +39,8 @@ export function loadRepertoire(): RepertoireItem[] {
 function persist(items: RepertoireItem[]): RepertoireItem[] {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
-  } catch {
-    // best-effort only
+  } catch (err) {
+    reportSaveFailure(err instanceof Error ? err.message : "Couldn't save — your browser's local storage may be full.");
   }
   return items;
 }

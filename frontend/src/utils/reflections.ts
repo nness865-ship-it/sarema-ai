@@ -4,6 +4,8 @@
  * scores or analyzes the answers, and nothing leaves the device (there's
  * no sharing feature in this app at all yet, so "private by default" is
  * simply "stays in this browser's storage"). */
+import { reportSaveFailure } from "./saveFeedback";
+
 export interface Reflection {
   id: string;
   context: string;
@@ -29,8 +31,8 @@ export function addReflection(context: string, stable: string, needsAttention: s
   const items = [...loadReflections(), entry];
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
-  } catch {
-    // best-effort only
+  } catch (err) {
+    reportSaveFailure(err instanceof Error ? err.message : "Couldn't save — your browser's local storage may be full.");
   }
   return items;
 }
@@ -39,8 +41,8 @@ export function deleteReflection(id: string): Reflection[] {
   const items = loadReflections().filter((r) => r.id !== id);
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
-  } catch {
-    // best-effort only
+  } catch (err) {
+    reportSaveFailure(err instanceof Error ? err.message : "Couldn't save — your browser's local storage may be full.");
   }
   return items;
 }

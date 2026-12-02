@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Download, FileImage, Save, Trash2, Volume2 } from "lucide-react";
+import { Copy, Download, FileImage, History, Save, Search, Trash2, Volume2 } from "lucide-react";
 import { getRagaLibrary, getRagaLibraryPhrase, getTaals } from "../services/api";
 import { parseSargamPhrase } from "../utils/sargamPhrase";
 import { findGrammarConflicts } from "../utils/ragaGrammar";
@@ -8,7 +8,16 @@ import { setPendingPhrase } from "../utils/pendingPhrase";
 import { downloadBlob, renderHarmoniumWav, renderNotationImage } from "../utils/bandishExport";
 import { NOTE_NAMES, noteNameToHz } from "../utils/pitch";
 import LyricAssistant from "../components/LyricAssistant";
-import { loadBandishes, saveBandish, deleteBandish, duplicateBandish, type SavedBandish } from "../utils/bandishLibrary";
+import {
+  loadBandishes,
+  saveBandish,
+  deleteBandish,
+  duplicateBandish,
+  restoreBandishVersion,
+  SaveError,
+  type BandishVersion,
+  type SavedBandish,
+} from "../utils/bandishLibrary";
 import type { RagaLibraryEntry, TaalDef } from "../types/analysis";
 
 function Section({
@@ -95,6 +104,10 @@ export default function BandishMaker() {
   const [corpus, setCorpus] = useState<CorpusPhrase[]>([]);
   const [saved, setSaved] = useState<SavedBandish[]>(() => loadBandishes());
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tagsInput, setTagsInput] = useState("");
+  const [saveStatus, setSaveStatus] = useState<{ kind: "ok" | "error"; message: string } | null>(null);
+  const [libraryQuery, setLibraryQuery] = useState("");
+  const [historyOpenFor, setHistoryOpenFor] = useState<string | null>(null);
 
   useEffect(() => {
     getRagaLibrary().then((list) => {
@@ -128,11 +141,18 @@ export default function BandishMaker() {
   const antaraSimilar = useMemo(() => findSimilarPhrases(parseSargamPhrase(antaraNotation).items, corpus), [antaraNotation, corpus]);
 
   const handleSave = () => {
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setSaveStatus({ kind: "error", message: "Name this bandish before saving." });
+      return;
+    }
     const now = Date.now();
     const entry: SavedBandish = {
       id: selectedId ?? crypto.randomUUID(),
       name: name.trim(),
+      tags: tagsInput
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
       raga: ragaName,
       taal: taalName,
       bpm,
@@ -143,13 +163,31 @@ export default function BandishMaker() {
       createdAt: now,
       updatedAt: now,
     };
-    setSaved(saveBandish(entry));
-    setSelectedId(entry.id);
+    try {
+      setSaved(saveBandish(entry));
+      setSelectedId(entry.id);
+      setSaveStatus({ kind: "ok", message: "Saved." });
+    } catch (err) {
+      setSaveStatus({ kind: "error", message: err instanceof SaveError ? err.message : "Couldn't save." });
+    }
+  };
+
+  const restoreVersion = (id: string, version: BandishVersion) => {
+    try {
+      setSaved(restoreBandishVersion(id, version));
+      setHistoryOpenFor(null);
+      const restored = loadBandishes().find((b) => b.id === id);
+      if (restored) loadSaved(restored);
+      setSaveStatus({ kind: "ok", message: "Restored that version." });
+    } catch (err) {
+      setSaveStatus({ kind: "error", message: err instanceof SaveError ? err.message : "Couldn't restore that version." });
+    }
   };
 
   const loadSaved = (b: SavedBandish) => {
     setSelectedId(b.id);
     setName(b.name);
+    setTagsInput((b.tags ?? []).join(", "));
     setRagaName(b.raga);
     setTaalName(b.taal);
     setBpm(b.bpm);
@@ -162,10 +200,12 @@ export default function BandishMaker() {
   const newBandish = () => {
     setSelectedId(null);
     setName("");
+    setTagsInput("");
     setSthayiNotation("");
     setSthayiLyrics("");
     setAntaraNotation("");
     setAntaraLyrics("");
+    setSaveStatus(null);
   };
 
   const exportNotationImage = () => {
@@ -292,6 +332,12 @@ export default function BandishMaker() {
             placeholder="Name this bandish"
             className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]"
           />
+          <input
+            value={tagsInput}
+            onChange={(e) => setTagsInput(e.target.value)}
+            placeholder="Tags (comma-separated)"
+            className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]"
+          />
           <button onClick={handleSave} className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium">
             <Save size={14} /> {selectedId ? "Save version" : "Save"}
           </button>
@@ -313,6 +359,12 @@ export default function BandishMaker() {
           </button>
         </div>
         {renderError && <p className="text-xs text-[var(--sarema-danger)] mt-2">{renderError}</p>}
+        {saveStatus && (
+          <p className={`text-xs mt-2 ${saveStatus.kind === "ok" ? "text-[var(--sarema-gold-soft)]" : "text-[var(--sarema-danger)]"}`}>
+            {saveStatus.kind === "ok" ? "✓ " : "⚠ "}
+            {saveStatus.message}
+          </p>
+        )}
         <p className="text-xs text-[var(--sarema-ivory-dim)]/70 mt-2">
           The audio render is simplified: harmonium only, one steady beat per note, no tabla and no taal-fitting
           — not a studio mix. For the real taal-synced sound with tabla, use "Check rhythmic fit" above instead.
@@ -320,27 +372,79 @@ export default function BandishMaker() {
       </div>
 
       {saved.length > 0 && (
-        <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] divide-y divide-[var(--sarema-border)]">
-          {saved.map((b) => (
-            <div key={b.id} className="flex items-center gap-2 px-4 py-2.5 text-sm text-[var(--sarema-ivory)]">
-              <button onClick={() => loadSaved(b)} className="flex-1 text-left hover:text-[var(--sarema-gold)]">
-                {b.name} <span className="text-xs text-[var(--sarema-ivory-dim)]">({b.raga}, {b.taal})</span>
-              </button>
-              <button onClick={() => setSaved(duplicateBandish(b.id))} title="Duplicate" className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">
-                <Copy size={14} />
-              </button>
-              <button
-                onClick={() => {
-                  setSaved(deleteBandish(b.id));
-                  if (selectedId === b.id) newBandish();
-                }}
-                title="Delete"
-                className="text-[var(--sarema-ivory-dim)] hover:text-red-400"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          ))}
+        <div className="space-y-2">
+          <div className="relative max-w-xs">
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--sarema-ivory-dim)]" />
+            <input
+              value={libraryQuery}
+              onChange={(e) => setLibraryQuery(e.target.value)}
+              placeholder="Search your bandishes by name, raga, or tag…"
+              className="w-full rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] pl-8 pr-2 py-1.5 text-sm text-[var(--sarema-ivory)]"
+            />
+          </div>
+          <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] divide-y divide-[var(--sarema-border)]">
+            {saved
+              .filter((b) => {
+                const q = libraryQuery.trim().toLowerCase();
+                if (!q) return true;
+                return (
+                  b.name.toLowerCase().includes(q) ||
+                  b.raga.toLowerCase().includes(q) ||
+                  (b.tags ?? []).some((t) => t.toLowerCase().includes(q))
+                );
+              })
+              .map((b) => (
+                <div key={b.id} className="px-4 py-2.5 text-sm text-[var(--sarema-ivory)]">
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => loadSaved(b)} className="flex-1 text-left hover:text-[var(--sarema-gold)]">
+                      {b.name} <span className="text-xs text-[var(--sarema-ivory-dim)]">({b.raga}, {b.taal})</span>
+                      {(b.tags ?? []).length > 0 && (
+                        <span className="text-xs text-[var(--sarema-gold-soft)]"> · {b.tags!.join(", ")}</span>
+                      )}
+                    </button>
+                    {(b.history ?? []).length > 0 && (
+                      <button
+                        onClick={() => setHistoryOpenFor(historyOpenFor === b.id ? null : b.id)}
+                        title="Version history"
+                        className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+                      >
+                        <History size={14} />
+                      </button>
+                    )}
+                    <button onClick={() => setSaved(duplicateBandish(b.id))} title="Duplicate" className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">
+                      <Copy size={14} />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSaved(deleteBandish(b.id));
+                        if (selectedId === b.id) newBandish();
+                      }}
+                      title="Delete"
+                      className="text-[var(--sarema-ivory-dim)] hover:text-red-400"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                  {historyOpenFor === b.id && (
+                    <div className="mt-2 ml-2 pl-3 border-l border-[var(--sarema-border)] space-y-1">
+                      <p className="text-[11px] text-[var(--sarema-ivory-dim)]/70">Earlier drafts — restoring saves the current state as a version too.</p>
+                      {(b.history ?? [])
+                        .slice()
+                        .reverse()
+                        .map((v, i) => (
+                          <button
+                            key={i}
+                            onClick={() => restoreVersion(b.id, v)}
+                            className="block text-xs text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]"
+                          >
+                            Restore version from {new Date(v.savedAt).toLocaleString()}
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
         </div>
       )}
     </div>

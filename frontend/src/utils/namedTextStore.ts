@@ -8,6 +8,8 @@
  * Browser-local for now, like the rhythm engine's saved shapes — accounts
  * exist but per-user backend storage for saved items is a later slice, not
  * silently assumed here. */
+import { reportSaveFailure } from "./saveFeedback";
+
 export interface NamedText {
   id: string;
   name: string;
@@ -37,8 +39,9 @@ export function createNamedTextStore(storageKey: string): NamedTextStore {
   function persist(items: NamedText[]): NamedText[] {
     try {
       localStorage.setItem(storageKey, JSON.stringify(items));
-    } catch {
-      // best-effort only
+    } catch (err) {
+      // Ch.52: a save failure must be visible, never silent.
+      reportSaveFailure(err instanceof Error ? err.message : "Couldn't save — your browser's local storage may be full.");
     }
     return items;
   }

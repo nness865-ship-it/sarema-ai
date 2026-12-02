@@ -14,10 +14,12 @@ import PerformancePrep from "./pages/PerformancePrep";
 import DailyPlanner from "./pages/DailyPlanner";
 import WeeklyReview from "./pages/WeeklyReview";
 import LessonsPage from "./pages/LessonsPage";
+import SaveFeedbackToast from "./components/SaveFeedbackToast";
+import MyLibrary from "./pages/MyLibrary";
 import ReferenceLibrary from "./pages/ReferenceLibrary";
 import { useAuth } from "./contexts/AuthContext";
 
-type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear" | "bandish" | "prep" | "plan" | "weekly" | "lessons" | "reference";
+type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear" | "bandish" | "prep" | "plan" | "weekly" | "lessons" | "reference" | "library";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -161,6 +163,14 @@ export default function App() {
           >
             Reference
           </button>
+          <button
+            onClick={() => setView("library")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "library" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            My Library
+          </button>
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
@@ -199,10 +209,13 @@ export default function App() {
           <LessonsPage />
         ) : view === "reference" ? (
           <ReferenceLibrary />
+        ) : view === "library" ? (
+          <MyLibrary />
         ) : (
           <GuruPage />
         )}
       </main>
+      <SaveFeedbackToast />
     </div>
   );
 }
