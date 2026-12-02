@@ -8,9 +8,10 @@ import AuthPage from "./pages/AuthPage";
 import RagaLibraryPage from "./pages/RagaLibraryPage";
 import GlossaryPage from "./pages/GlossaryPage";
 import ReviewPage from "./pages/ReviewPage";
+import EarTrainingPage from "./pages/EarTrainingPage";
 import { useAuth } from "./contexts/AuthContext";
 
-type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review";
+type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -98,6 +99,14 @@ export default function App() {
           >
             Review
           </button>
+          <button
+            onClick={() => setView("ear")}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              view === "ear" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            Ear Training
+          </button>
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
@@ -122,6 +131,8 @@ export default function App() {
           <GlossaryPage />
         ) : view === "review" ? (
           <ReviewPage />
+        ) : view === "ear" ? (
+          <EarTrainingPage />
         ) : (
           <GuruPage />
         )}
