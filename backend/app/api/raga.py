@@ -34,6 +34,8 @@ def get_raga_library():
             "vadi": _swar_info(r.vadi),
             "samvadi": _swar_info(r.samvadi),
             "varjit": [v for v in (_swar_info(s) for s in r.varjit) if v],
+            "time_of_day": r.time_of_day,
+            "season": r.season,
         }
         for r in list_ragas()
     ]

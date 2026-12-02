@@ -225,6 +225,8 @@ export interface RagaLibraryEntry {
   vadi: RagaSwarInfo | null;
   samvadi: RagaSwarInfo | null;
   varjit: RagaSwarInfo[];
+  time_of_day: string;
+  season: string;
 }
 
 export type TunerReading =

@@ -5,6 +5,32 @@ import { NOTE_NAMES, noteNameToHz } from "../utils/pitch";
 import RagaPhraseRow from "../components/RagaPhraseRow";
 import type { RagaLibraryEntry } from "../types/analysis";
 
+const TIME_LABELS: Record<string, string> = {
+  morning: "Morning",
+  late_morning: "Late morning",
+  afternoon: "Afternoon",
+  dusk: "Dusk",
+  evening: "Evening",
+  night: "Night",
+  late_night: "Late night",
+};
+
+/** Ch.25: maps the current local hour to the traditional samay buckets it
+ * overlaps with, for a gentle "ragas associated with now" suggestion —
+ * never a filter, never a restriction, just a nudge shown alongside the
+ * full, always-browsable list. */
+function currentTimeBuckets(): string[] {
+  const h = new Date().getHours();
+  if (h >= 4 && h < 7) return ["morning"];
+  if (h >= 7 && h < 10) return ["morning", "late_morning"];
+  if (h >= 10 && h < 13) return ["late_morning"];
+  if (h >= 13 && h < 16) return ["afternoon"];
+  if (h >= 16 && h < 18) return ["dusk"];
+  if (h >= 18 && h < 21) return ["evening"];
+  if (h >= 21 && h < 24) return ["night"];
+  return ["late_night"];
+}
+
 function RagaDetail({ raga, tonicHz }: { raga: RagaLibraryEntry; tonicHz: number }) {
   return (
     <div className="mt-3 pt-3 border-t border-[var(--sarema-border)]">
@@ -15,6 +41,18 @@ function RagaDetail({ raga, tonicHz }: { raga: RagaLibraryEntry; tonicHz: number
           <>
             {" "}
             · Varjit (dropped): <span className="text-[var(--sarema-gold-soft)]">{raga.varjit.map((v) => v.display).join(", ")}</span>
+          </>
+        )}
+        {raga.time_of_day && (
+          <>
+            {" "}
+            · Traditional time: <span className="text-[var(--sarema-gold-soft)]">{TIME_LABELS[raga.time_of_day] ?? raga.time_of_day}</span>
+          </>
+        )}
+        {raga.season && (
+          <>
+            {" "}
+            · Season: <span className="text-[var(--sarema-gold-soft)]">{raga.season}</span>
           </>
         )}
       </p>
@@ -50,6 +88,9 @@ export default function RagaLibraryPage() {
   const selectedRaga = ragas.find((r) => r.name === selected) ?? null;
   const compareRaga = ragas.find((r) => r.name === compareWith) ?? null;
 
+  const nowBuckets = useMemo(() => currentTimeBuckets(), []);
+  const nowRagas = useMemo(() => ragas.filter((r) => nowBuckets.includes(r.time_of_day)), [ragas, nowBuckets]);
+
   return (
     <div className="max-w-3xl mx-auto px-6 py-8 space-y-5">
       <div>
@@ -62,6 +103,14 @@ export default function RagaLibraryPage() {
           them apart.
         </p>
       </div>
+
+      {nowRagas.length > 0 && (
+        <div className="rounded-lg border border-[var(--sarema-gold)]/40 bg-[var(--sarema-gold)]/10 px-4 py-3 text-xs text-[var(--sarema-gold-soft)]">
+          Gentle suggestion, not a rule: by Bhatkhande's traditional time theory, {nowRagas.map((r) => r.name).join(", ")}{" "}
+          {nowRagas.length === 1 ? "is" : "are"} associated with around now. Every raga below stays just as playable
+          any time.
+        </div>
+      )}
 
       <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-4">
         <div className="flex flex-wrap items-end gap-3 mb-3">
