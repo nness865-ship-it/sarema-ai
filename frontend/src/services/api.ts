@@ -4,6 +4,7 @@ import type {
   GuruChatMessage,
   GuruChatResponse,
   GuruMemorySnapshot,
+  FormEntry,
   GuruProgressEntry,
   JobStatus,
   Lesson,
@@ -336,6 +337,11 @@ export async function getRagaLibraryPhrase(ragaName: string, phraseType: PhraseT
 export async function getLyricOptions(): Promise<LyricOptions> {
   const res = await fetch(`${API_BASE}/lyrics/options`);
   return handle<LyricOptions>(res);
+}
+
+export async function getForms(): Promise<FormEntry[]> {
+  const res = await fetch(`${API_BASE}/reference/forms`);
+  return handle<FormEntry[]>(res);
 }
 
 export async function getLessons(): Promise<LessonSummary[]> {

@@ -291,6 +291,12 @@ export interface LessonSelfCheck {
   explanation: string;
 }
 
+export interface FormEntry {
+  source: string;
+  heading: string;
+  text: string;
+}
+
 export interface Lesson {
   id: string;
   title: string;

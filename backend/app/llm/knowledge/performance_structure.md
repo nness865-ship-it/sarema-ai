@@ -12,6 +12,10 @@ Dhrupad is the older of the two major vocal styles, more austere and meditative.
 
 Thumri, dadra, and related semi-classical genres allow more melodic freedom — mixing ragas, bending pitch more freely, and foregrounding the lyrics' emotional content (often romantic or devotional, frequently depicting Krishna-Radha themes) over the strict raga grammar that khayal and dhrupad observe more closely.
 
+## Tappa
+
+Tappa is a fast, intricate vocal genre associated with Punjab, built around rapid, twisting note combinations (quick, knot-like taans rather than long sustained ones) sung to short, often folk-derived romantic texts. It's technically demanding in a different way from khayal's taans - more about rapid, ornamented turns of phrase than long melodic runs - and its vocabulary of quick ornamentation influenced khayal singing as well. A related hybrid style, tappa-khayal, blends tappa's fast ornamentation into a khayal-like structure.
+
 ## Instrumental performance
 
 Instrumental genres (sitar, sarod, bansuri, santoor, violin, and others) generally follow a structure parallel to khayal: an alap (unmetered), sometimes a jod/jhala section building rhythmic pulse without a fixed taal, then a gat (a fixed composed piece, analogous to the bandish) played with tabla accompaniment, again usually moving from a slower to a faster tempo with increasing improvisation.

@@ -95,3 +95,16 @@ def search_knowledge_base(query: str, top_k: int = 3) -> str:
         return "No matching entries found in the knowledge base for that query."
 
     return "\n\n".join(f"[{c.source} / {c.heading}]\n{c.text}" for _, c in top)
+
+
+def get_chunks_by_heading(source: str, headings: list[str]) -> list[dict]:
+    """Ch.51: pulls specific, named sections out of a knowledge-base file
+    for a browsable reference page - e.g. the named-genre sections of
+    performance_structure.md - rather than relying on fuzzy search, since a
+    reference page should show exactly the curated section asked for."""
+    wanted = {h.lower() for h in headings}
+    return [
+        {"source": c.source, "heading": c.heading, "text": c.text}
+        for c in _get_chunks()
+        if c.source == source and c.heading.lower() in wanted
+    ]
