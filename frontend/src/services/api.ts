@@ -6,6 +6,8 @@ import type {
   GuruMemorySnapshot,
   GuruProgressEntry,
   JobStatus,
+  Lesson,
+  LessonSummary,
   LyricOptions,
   MatraGrid,
   PhraseEvaluation,
@@ -334,6 +336,16 @@ export async function getRagaLibraryPhrase(ragaName: string, phraseType: PhraseT
 export async function getLyricOptions(): Promise<LyricOptions> {
   const res = await fetch(`${API_BASE}/lyrics/options`);
   return handle<LyricOptions>(res);
+}
+
+export async function getLessons(): Promise<LessonSummary[]> {
+  const res = await fetch(`${API_BASE}/lessons`);
+  return handle<LessonSummary[]>(res);
+}
+
+export async function getLesson(lessonId: string): Promise<Lesson> {
+  const res = await fetch(`${API_BASE}/lessons/${encodeURIComponent(lessonId)}`);
+  return handle<Lesson>(res);
 }
 
 export async function generateLyrics(language: string, theme: string, ragaName?: string): Promise<string[]> {

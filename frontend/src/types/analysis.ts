@@ -264,3 +264,42 @@ export type TunerReading =
       deviation_cents: number;
       confidence: number;
     };
+
+export interface LessonSummary {
+  id: string;
+  title: string;
+  objective: string;
+  raga_name: string | null;
+}
+
+export interface LessonFact {
+  claim: string;
+  provenance: string;
+}
+
+export interface LessonPracticeTask {
+  label: string;
+  instructions: string;
+  target_view: "guru" | "riyaz";
+  guru_prompt: string | null;
+}
+
+export interface LessonSelfCheck {
+  question: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  objective: string;
+  explanation: string;
+  facts: LessonFact[];
+  teaching_note: string;
+  raga_name: string | null;
+  phrase_type: PhraseType | null;
+  practice_task: LessonPracticeTask;
+  self_check: LessonSelfCheck;
+}

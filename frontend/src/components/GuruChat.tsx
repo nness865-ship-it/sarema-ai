@@ -7,6 +7,7 @@ import { loadSample } from "../utils/sampleBank";
 import { playHarmoniumNote, resolveHarmoniumSample } from "../utils/harmonium";
 import { NOTE_NAMES, noteNameToHz } from "../utils/pitch";
 import { getGuruSessionId } from "../utils/guruSession";
+import { consumePendingGuruPrompt } from "../utils/pendingGuruPrompt";
 import { renderGuruMarkdown } from "../utils/miniMarkdown";
 import { setPendingChatTaal } from "../utils/pendingChatTaal";
 import {
@@ -141,6 +142,19 @@ export default function GuruChat() {
       if (imageUrlToRevoke) URL.revokeObjectURL(imageUrlToRevoke);
     }
   };
+
+  // Ch.50: a lesson's practice task can send the learner here with a
+  // specific question pre-filled (e.g. "Teach me raga Yaman's pakad") -
+  // consumed once, right after history loads, so it doesn't re-fire on
+  // every re-render or get sent again on a later visit.
+  const sentPendingPromptRef = useRef(false);
+  useEffect(() => {
+    if (!loadedHistory || sentPendingPromptRef.current) return;
+    sentPendingPromptRef.current = true;
+    const pending = consumePendingGuruPrompt();
+    if (pending) send(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadedHistory]);
 
   const handleImageSelect = (file: File | undefined) => {
     if (!file) return;
