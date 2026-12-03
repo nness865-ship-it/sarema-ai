@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { getRagaLibrary, getTaals } from "../services/api";
+import ConfirmDeleteButton from "../components/ConfirmDeleteButton";
 import {
   addTake,
   deleteRepertoireItem,
@@ -139,9 +140,7 @@ export default function PerformancePrep() {
                     {item.raga} · {item.taal} · {item.tempoTargetBpm} bpm target · {item.takes.length} take{item.takes.length === 1 ? "" : "s"} logged
                   </span>
                 </button>
-                <button onClick={() => setItems(deleteRepertoireItem(item.id))} className="text-[var(--sarema-ivory-dim)] hover:text-red-400">
-                  <Trash2 size={14} />
-                </button>
+                <ConfirmDeleteButton onConfirm={() => setItems(deleteRepertoireItem(item.id))} />
               </div>
 
               {expanded === item.id && (
@@ -186,9 +185,7 @@ export default function PerformancePrep() {
                               {new Date(t.createdAt).toLocaleDateString()}
                             </span>
                             <span className="flex-1 text-[var(--sarema-ivory)]">{t.note}</span>
-                            <button onClick={() => setItems(deleteTake(item.id, t.id))} className="text-[var(--sarema-ivory-dim)] hover:text-red-400 shrink-0">
-                              <Trash2 size={12} />
-                            </button>
+                            <ConfirmDeleteButton size={12} onConfirm={() => setItems(deleteTake(item.id, t.id))} />
                           </li>
                         ))}
                       </ul>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Download, FileImage, History, Save, Search, Trash2, Volume2 } from "lucide-react";
+import { Copy, Download, FileImage, History, Save, Search, Volume2 } from "lucide-react";
 import { getRagaLibrary, getRagaLibraryPhrase, getTaals } from "../services/api";
+import ConfirmDeleteButton from "../components/ConfirmDeleteButton";
 import { parseSargamPhrase } from "../utils/sargamPhrase";
 import { findGrammarConflicts } from "../utils/ragaGrammar";
 import { findSimilarPhrases, type CorpusPhrase, type SimilarityMatch } from "../utils/originalityCheck";
@@ -445,16 +446,12 @@ export default function BandishMaker() {
                     <button onClick={() => setSaved(duplicateBandish(b.id))} title="Duplicate" className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">
                       <Copy size={14} />
                     </button>
-                    <button
-                      onClick={() => {
+                    <ConfirmDeleteButton
+                      onConfirm={() => {
                         setSaved(deleteBandish(b.id));
                         if (selectedId === b.id) newBandish();
                       }}
-                      title="Delete"
-                      className="text-[var(--sarema-ivory-dim)] hover:text-red-400"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    />
                   </div>
                   {historyOpenFor === b.id && (
                     <div className="mt-2 ml-2 pl-3 border-l border-[var(--sarema-border)] space-y-1">

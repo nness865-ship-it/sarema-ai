@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Download, Search, Trash2 } from "lucide-react";
+import { Download, Search } from "lucide-react";
+import ConfirmDeleteButton from "../components/ConfirmDeleteButton";
 import { loadPhrases, deletePhrase } from "../utils/phraseLibrary";
 import { loadTaans, deleteTaan } from "../utils/taanLibrary";
 import { loadAlankars, deleteAlankar } from "../utils/alankarLibrary";
@@ -183,9 +184,7 @@ export default function MyLibrary() {
                 {row.tags.length > 0 && <span className="text-[var(--sarema-gold-soft)]"> · {row.tags.join(", ")}</span>}
               </p>
             </div>
-            <button onClick={() => removeRow(row)} title="Delete" className="text-[var(--sarema-ivory-dim)] hover:text-red-400 shrink-0">
-              <Trash2 size={14} />
-            </button>
+            <ConfirmDeleteButton onConfirm={() => removeRow(row)} />
           </div>
         ))}
       </div>
