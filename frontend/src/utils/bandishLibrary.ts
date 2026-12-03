@@ -40,7 +40,7 @@ export function loadBandishes(): SavedBandish[] {
   try {
     const raw = localStorage.getItem(KEY);
     const items: SavedBandish[] = raw ? JSON.parse(raw) : [];
-    return items.map((b) => ({ tags: [], history: [], ...b }));
+    return items.map((b) => ({ ...b, tags: b.tags ?? [], history: b.history ?? [] }));
   } catch {
     return [];
   }

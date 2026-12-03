@@ -7,7 +7,7 @@ import PitchContourChart from "./PitchContourChart";
 import PostSessionReflection from "./PostSessionReflection";
 import { getTaals, detectTunerPitch } from "../services/api";
 import { parseSargamPhrase } from "../utils/sargamPhrase";
-import { fitAutomatic, TICKS_PER_MATRA } from "../utils/rhythmEngine";
+import { fitAutomatic } from "../utils/rhythmEngine";
 import { SWAR_SHORT_MAP } from "../utils/swarShorts";
 import { noteNameToHz, NOTE_NAMES } from "../utils/pitch";
 import { getRememberedSa } from "../utils/myTonic";
