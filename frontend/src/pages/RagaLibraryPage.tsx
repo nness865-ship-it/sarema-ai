@@ -121,6 +121,12 @@ export default function RagaLibraryPage() {
           listen to the pakad, not just the note list. Compare two ragas side by side to hear what actually tells
           them apart.
         </p>
+        <p className="text-xs text-[var(--sarema-ivory-dim)]/80 mt-2">
+          These profiles reflect one widely-taught (Bhatkhande-system) convention — different gharanas and teaching
+          lineages render the same raga differently, and this isn't presented as the single correct version. This
+          app currently covers Hindustani classical music only; Carnatic, folk, and other traditions aren't in
+          scope yet.
+        </p>
       </div>
 
       {nowRagas.length > 0 && (
