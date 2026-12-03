@@ -20,6 +20,7 @@ import ReferenceLibrary from "./pages/ReferenceLibrary";
 import SettingsPage from "./pages/SettingsPage";
 import AppSidebar, { PAGE_TITLES } from "./components/AppSidebar";
 import ErrorBoundary from "./components/ErrorBoundary";
+import NavSearch from "./components/NavSearch";
 import { useAuth } from "./contexts/AuthContext";
 import type { View } from "./types/view";
 
@@ -92,6 +93,7 @@ export default function App() {
             </button>
             <h1 className="text-sm font-medium text-[var(--sarema-ivory)] truncate">{PAGE_TITLES[view]}</h1>
           </div>
+          <NavSearch onNavigate={setView} />
           <div className="flex items-center gap-3 shrink-0">
             <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
             <button
