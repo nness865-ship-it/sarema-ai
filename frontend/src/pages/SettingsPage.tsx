@@ -4,9 +4,50 @@
  * My Library's export/delete, which only covers browser-local saved items,
  * and the Guru's own Memory panel (Ch.45), which only covers its session. */
 import { useState } from "react";
-import { AlertTriangle, Download, HardDrive, ShieldCheck, Trash2 } from "lucide-react";
+import { AlertTriangle, Check, Download, HardDrive, Palette, ShieldCheck, Trash2 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { deleteAccount, getAccountExport } from "../services/api";
+import { THEMES, loadTheme, setTheme, type ThemeId } from "../utils/theme";
+
+function ThemePicker() {
+  const [active, setActive] = useState<ThemeId>(() => loadTheme());
+
+  return (
+    <section className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-5 space-y-3">
+      <h2 className="flex items-center gap-2 text-sm font-medium text-[var(--sarema-ivory)]">
+        <Palette size={15} className="text-[var(--sarema-gold)]" /> Theme
+      </h2>
+      <p className="text-sm text-[var(--sarema-ivory-dim)]">Choose how SaReMa AI looks. Applies instantly, everywhere, and is remembered on this device.</p>
+      <div className="grid sm:grid-cols-2 gap-2.5">
+        {THEMES.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => {
+              setTheme(t.id);
+              setActive(t.id);
+            }}
+            className={`flex items-start gap-3 rounded-lg border p-3 text-left transition-colors ${
+              active === t.id ? "border-[var(--sarema-gold)] bg-[var(--sarema-gold)]/5" : "border-[var(--sarema-border)] hover:border-[var(--sarema-gold)]/40"
+            }`}
+          >
+            <span className="flex shrink-0 overflow-hidden rounded-md border border-[var(--sarema-border)] w-10 h-10">
+              <span className="w-1/2 h-full" style={{ background: t.swatch[0] }} />
+              <span className="w-1/4 h-full" style={{ background: t.swatch[1] }} />
+              <span className="w-1/4 h-full" style={{ background: t.swatch[2] }} />
+            </span>
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 text-sm font-medium text-[var(--sarema-ivory)]">
+                {t.name}
+                {active === t.id && <Check size={13} className="text-[var(--sarema-gold)]" />}
+              </span>
+              <span className="block text-xs text-[var(--sarema-ivory-dim)] mt-0.5">{t.description}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function SettingsPage() {
   const { user, logout } = useAuth();
@@ -55,6 +96,8 @@ export default function SettingsPage() {
           Signed in as <span className="text-[var(--sarema-ivory)]">{user?.displayName}</span>.
         </p>
       </div>
+
+      <ThemePicker />
 
       <section className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-5 space-y-3">
         <h2 className="flex items-center gap-2 text-sm font-medium text-[var(--sarema-ivory)]">

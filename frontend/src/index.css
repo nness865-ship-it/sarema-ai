@@ -1,24 +1,126 @@
 @import "tailwindcss";
 
-:root {
-  --sarema-bg: #15130f;
-  --sarema-surface: #1d1a14;
-  --sarema-surface-2: #262219;
+/* Theme system: every surface/text/accent color in the app is read through
+   these variable names (Tailwind arbitrary values like bg-[var(--sarema-surface)]),
+   never a hardcoded hex in a component — so a theme is just a different set
+   of values for the same names, applied via [data-theme] on <html>, and
+   every existing page repaints without being touched. --sarema-surface-3
+   and --sarema-warning are new tokens (a third elevation level and a
+   dedicated warning color) available for new UI; nothing existing used
+   them before so adding them is safe. */
+:root,
+:root[data-theme="midnight"] {
+  --sarema-bg: #11110f;
+  --sarema-surface: #171714;
+  --sarema-surface-2: #201f1b;
+  --sarema-surface-3: #29271f;
   --sarema-border: #35301f;
   --sarema-gold: #c9a24b;
   --sarema-gold-soft: #e3c878;
   --sarema-ivory: #f1ead9;
   --sarema-ivory-dim: #a89f8c;
-  --sarema-danger: #d9684c;
+  --sarema-danger: #c8604a;
   --sarema-success: #7fae6a;
-
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --sarema-warning: #c9974b;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 16px 48px -12px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
   --shadow-gold: 0 0 0 1px rgba(201, 162, 75, 0.15), 0 8px 24px -8px rgba(201, 162, 75, 0.35);
+}
+
+/* Classical Ivory — cream/paper surfaces, burgundy-gold accent; reads like a
+   premium print publication rather than a screen-native dark app. */
+:root[data-theme="ivory"] {
+  --sarema-bg: #f7f2e7;
+  --sarema-surface: #fbf8f0;
+  --sarema-surface-2: #f0e9d8;
+  --sarema-surface-3: #e7ddc3;
+  --sarema-border: #ddd0b0;
+  --sarema-gold: #9c6b2e;
+  --sarema-gold-soft: #8a3f33;
+  --sarema-ivory: #2a2420;
+  --sarema-ivory-dim: #6b6052;
+  --sarema-danger: #963a30;
+  --sarema-success: #4d7a52;
+  --sarema-warning: #8a6a1f;
+
+  --shadow-sm: 0 1px 2px rgba(60, 50, 30, 0.08);
+  --shadow-md: 0 4px 16px -4px rgba(60, 50, 30, 0.14), 0 2px 6px -2px rgba(60, 50, 30, 0.08);
+  --shadow-lg: 0 16px 48px -12px rgba(60, 50, 30, 0.2), 0 4px 12px -2px rgba(60, 50, 30, 0.1);
+  --shadow-gold: 0 0 0 1px rgba(156, 107, 46, 0.18), 0 8px 24px -8px rgba(156, 107, 46, 0.25);
+}
+
+/* Royal Mehfil — deep emerald surfaces, antique gold and wine accents; a
+   restrained nod to a mehfil setting without turning ornamental. */
+:root[data-theme="mehfil"] {
+  --sarema-bg: #0e1713;
+  --sarema-surface: #142019;
+  --sarema-surface-2: #1c2b22;
+  --sarema-surface-3: #24382c;
+  --sarema-border: #2d4236;
+  --sarema-gold: #b8923f;
+  --sarema-gold-soft: #d4af6a;
+  --sarema-ivory: #ece6d8;
+  --sarema-ivory-dim: #9aa89d;
+  --sarema-danger: #a85248;
+  --sarema-success: #6fae7f;
+  --sarema-warning: #c08a3f;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 48px -12px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  --shadow-gold: 0 0 0 1px rgba(184, 146, 63, 0.18), 0 8px 24px -8px rgba(184, 146, 63, 0.3);
+}
+
+/* Modern AI Lab — cool navy surfaces, violet/cyan accents; technical and
+   crisp rather than warm/classical. */
+:root[data-theme="ailab"] {
+  --sarema-bg: #0d0f1a;
+  --sarema-surface: #131628;
+  --sarema-surface-2: #1b1f38;
+  --sarema-surface-3: #232848;
+  --sarema-border: #2e3356;
+  --sarema-gold: #8b7ff0;
+  --sarema-gold-soft: #5fd0e0;
+  --sarema-ivory: #e8eaf5;
+  --sarema-ivory-dim: #9496b8;
+  --sarema-danger: #d16a8a;
+  --sarema-success: #5fae8a;
+  --sarema-warning: #d0a05f;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 48px -12px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  --shadow-gold: 0 0 0 1px rgba(139, 127, 240, 0.2), 0 8px 24px -8px rgba(139, 127, 240, 0.35);
+}
+
+/* Pure Minimal — light neutral surfaces, a near-monochrome accent, the
+   least visual noise of the five themes. */
+:root[data-theme="minimal"] {
+  --sarema-bg: #fafafa;
+  --sarema-surface: #ffffff;
+  --sarema-surface-2: #f2f2f0;
+  --sarema-surface-3: #e8e8e4;
+  --sarema-border: #e2e2de;
+  --sarema-gold: #5a5650;
+  --sarema-gold-soft: #7a7568;
+  --sarema-ivory: #1f1e1c;
+  --sarema-ivory-dim: #6e6b63;
+  --sarema-danger: #a33b32;
+  --sarema-success: #4a7a52;
+  --sarema-warning: #8a6a1f;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.1), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 48px -12px rgba(0, 0, 0, 0.14), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+  --shadow-gold: 0 0 0 1px rgba(90, 86, 80, 0.12), 0 8px 24px -8px rgba(90, 86, 80, 0.18);
+}
+
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 html, body, #root {
