@@ -74,8 +74,10 @@ class TestUpdateJob:
 
 class TestListRecentJobs:
     def test_returns_jobs_most_recently_created_first(self):
-        repository.create_job("job-1", "a.wav", "/tmp/a.wav")
-        repository.create_job("job-2", "b.wav", "/tmp/b.wav")
+        older = repository.create_job("job-1", "a.wav", "/tmp/a.wav")
+        newer = repository.create_job("job-2", "b.wav", "/tmp/b.wav")
+        # force a deterministic ordering regardless of clock resolution
+        older.created_at = newer.created_at - 1.0
         jobs = repository.list_recent_jobs()
         assert [j.job_id for j in jobs] == ["job-2", "job-1"]
 
