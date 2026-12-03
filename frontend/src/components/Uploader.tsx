@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { UploadCloud, AlertCircle } from "lucide-react";
+import { UploadCloud, AlertCircle, ShieldCheck } from "lucide-react";
 
 const ACCEPTED = [".wav", ".mp3", ".flac", ".m4a", ".ogg"];
 
@@ -11,6 +11,7 @@ interface Props {
 export default function Uploader({ onFileSelected, disabled }: Props) {
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const validateAndSelect = useCallback(
@@ -21,10 +22,43 @@ export default function Uploader({ onFileSelected, disabled }: Props) {
         return;
       }
       setError(null);
-      onFileSelected(file);
+      setPendingFile(file);
     },
-    [onFileSelected]
+    []
   );
+
+  // Ch.56: nothing is sent anywhere until the learner explicitly confirms,
+  // and the confirmation names exactly where it's going.
+  if (pendingFile) {
+    return (
+      <div className="w-full rounded-lg border border-[var(--sarema-gold)]/40 bg-[var(--sarema-surface)] px-6 py-6 text-center space-y-3">
+        <ShieldCheck size={28} className="mx-auto text-[var(--sarema-gold)]" />
+        <p className="text-[var(--sarema-ivory)] font-medium">Upload "{pendingFile.name}" for analysis?</p>
+        <p className="text-sm text-[var(--sarema-ivory-dim)] max-w-sm mx-auto">
+          This file will be sent to SaReMa's own backend, running on this computer, for pitch/raga/taal analysis.
+          It is not sent to any cloud AI provider, and it is not used to train any model. It stays stored on this
+          machine, tied only to your account, until you delete it.
+        </p>
+        <div className="flex items-center justify-center gap-3 pt-1">
+          <button
+            onClick={() => setPendingFile(null)}
+            className="px-4 py-1.5 rounded-full text-sm border border-[var(--sarema-border)] text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => {
+              onFileSelected(pendingFile);
+              setPendingFile(null);
+            }}
+            className="px-4 py-1.5 rounded-full text-sm bg-[var(--sarema-gold)] text-[#15130f] font-medium"
+          >
+            Upload for analysis
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">

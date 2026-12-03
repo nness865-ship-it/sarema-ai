@@ -54,3 +54,20 @@ def get_optional_user(creds: HTTPAuthorizationCredentials | None = Depends(_bear
         return get_current_user(creds)
     except HTTPException:
         return None
+
+
+def get_current_user_allow_query(
+    creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    token: str | None = None,
+) -> User:
+    """Same ownership check as get_current_user, but also accepts the token
+    as a `?token=` query param — for the handful of endpoints a plain
+    <audio>/<img> tag loads directly, which can't set an Authorization header."""
+    raw = creds.credentials if creds is not None else token
+    if not raw:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not logged in.")
+    user_id = decode_access_token(raw)
+    user = get_user_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account no longer exists.")
+    return user

@@ -20,6 +20,7 @@ class AnalysisJob:
     job_id: str
     filename: str
     file_path: str
+    user_id: Optional[int] = None
     status: str = "pending"  # pending | processing | completed | failed
     stage: str = "queued"
     progress: float = 0.0
@@ -34,8 +35,8 @@ class AnalysisJob:
     updated_at: float = field(default_factory=time.time)
 
 
-def create_job(job_id: str, filename: str, file_path: str) -> AnalysisJob:
-    job = AnalysisJob(job_id=job_id, filename=filename, file_path=file_path)
+def create_job(job_id: str, filename: str, file_path: str, user_id: Optional[int] = None) -> AnalysisJob:
+    job = AnalysisJob(job_id=job_id, filename=filename, file_path=file_path, user_id=user_id)
     with _lock:
         _jobs[job_id] = job
     return job
@@ -85,3 +86,25 @@ def list_recent_jobs(limit: int = 20) -> list[AnalysisJob]:
     with _lock:
         jobs = sorted(_jobs.values(), key=lambda j: -j.created_at)
     return jobs[:limit]
+
+
+def list_jobs_for_user(user_id: int) -> list[AnalysisJob]:
+    """Ch.56: every job (in memory or persisted to disk) owned by this
+    account — the full set an account export or account deletion must cover."""
+    with _lock:
+        in_memory = {j.job_id: j for j in _jobs.values()}
+    for path in RESULTS_DIR.glob("*.json"):
+        if path.stem in in_memory:
+            continue
+        loaded = _load_from_disk(path.stem)
+        if loaded:
+            in_memory[loaded.job_id] = loaded
+    return [j for j in in_memory.values() if j.user_id == user_id]
+
+
+def delete_job(job_id: str) -> None:
+    with _lock:
+        _jobs.pop(job_id, None)
+    path = RESULTS_DIR / f"{job_id}.json"
+    if path.exists():
+        path.unlink()

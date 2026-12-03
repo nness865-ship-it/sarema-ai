@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LogOut, Music4 } from "lucide-react";
+import { LogOut, Music4, Settings } from "lucide-react";
 import LandingPage from "./pages/LandingPage";
 import AnalyzeApp from "./pages/AnalyzeApp";
 import RiyazTools from "./pages/RiyazTools";
@@ -17,9 +17,10 @@ import LessonsPage from "./pages/LessonsPage";
 import SaveFeedbackToast from "./components/SaveFeedbackToast";
 import MyLibrary from "./pages/MyLibrary";
 import ReferenceLibrary from "./pages/ReferenceLibrary";
+import SettingsPage from "./pages/SettingsPage";
 import { useAuth } from "./contexts/AuthContext";
 
-type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear" | "bandish" | "prep" | "plan" | "weekly" | "lessons" | "reference" | "library";
+type View = "landing" | "analyze" | "riyaz" | "guru" | "ragas" | "glossary" | "review" | "ear" | "bandish" | "prep" | "plan" | "weekly" | "lessons" | "reference" | "library" | "settings";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -175,6 +176,17 @@ export default function App() {
         <div className="flex items-center gap-3">
           <span className="text-sm text-[var(--sarema-ivory-dim)] hidden sm:inline">{user.displayName}</span>
           <button
+            onClick={() => setView("settings")}
+            title="Settings & data"
+            className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border ${
+              view === "settings"
+                ? "border-[var(--sarema-gold)]/60 text-[var(--sarema-gold)]"
+                : "border-[var(--sarema-border)] text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            <Settings size={13} /> Settings
+          </button>
+          <button
             onClick={logout}
             title="Log out"
             className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border border-[var(--sarema-border)] text-[var(--sarema-ivory-dim)] hover:border-[var(--sarema-danger)]/50 hover:text-[var(--sarema-danger)]"
@@ -211,6 +223,8 @@ export default function App() {
           <ReferenceLibrary />
         ) : view === "library" ? (
           <MyLibrary />
+        ) : view === "settings" ? (
+          <SettingsPage />
         ) : (
           <GuruPage />
         )}

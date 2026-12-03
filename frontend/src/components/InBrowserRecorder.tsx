@@ -148,7 +148,9 @@ export default function InBrowserRecorder({ onUse, disabled }: Props) {
           <p className="text-sm text-[var(--sarema-ivory)]">Listen back before sending this for analysis:</p>
           {takeUrl && <audio src={takeUrl} controls className="w-full" />}
           <p className="text-xs text-[var(--sarema-ivory-dim)]">
-            Nothing has left your device yet. Choose to analyze it, or discard and try again.
+            Nothing has left your device yet. "Use this take" sends it to SaReMa's own backend running on this
+            computer for analysis — not to any cloud AI provider, and not used to train any model. Choose to
+            analyze it, or discard and try again.
           </p>
           <div className="flex justify-center gap-2">
             <button onClick={useTake} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-4 py-1.5 text-sm font-medium">

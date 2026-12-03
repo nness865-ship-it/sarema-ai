@@ -46,3 +46,9 @@ def get_user_by_id(user_id: int) -> Optional[User]:
     conn = get_connection()
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     return _row_to_user(row) if row else None
+
+
+def delete_user(user_id: int) -> None:
+    conn = get_connection()
+    conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+    conn.commit()

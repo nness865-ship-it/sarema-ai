@@ -4,7 +4,7 @@ import json
 import threading
 from dataclasses import asdict
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
 from app.analysis.pipeline import run_analysis
@@ -23,17 +23,18 @@ from app.api.schemas import (
     TonicCorrectRequest,
 )
 from app.database.repository import get_job, update_job
+from app.database.users import User
+from app.utils.auth import get_current_user
 from app.utils.logging import get_logger
+from app.utils.ownership import require_own_job
 
 router = APIRouter()
 logger = get_logger(__name__)
 
 
 @router.post("/analyze", response_model=StatusResponse)
-def start_analysis(req: AnalyzeRequest) -> StatusResponse:
-    job = get_job(req.job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id. Upload the file first.")
+def start_analysis(req: AnalyzeRequest, user: User = Depends(get_current_user)) -> StatusResponse:
+    job = require_own_job(get_job(req.job_id), user.id)
 
     update_job(req.job_id, status="processing", stage="queued", progress=0.0, error=None, result=None)
     thread = threading.Thread(
@@ -44,28 +45,22 @@ def start_analysis(req: AnalyzeRequest) -> StatusResponse:
 
 
 @router.get("/analyze/{job_id}/status", response_model=StatusResponse)
-def get_status(job_id: str) -> StatusResponse:
-    job = get_job(job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id")
+def get_status(job_id: str, user: User = Depends(get_current_user)) -> StatusResponse:
+    job = require_own_job(get_job(job_id), user.id)
     return StatusResponse(job_id=job_id, status=job.status, stage=job.stage, progress=job.progress, error=job.error)
 
 
 @router.get("/analyze/{job_id}/result", response_model=ResultResponse)
-def get_result(job_id: str) -> ResultResponse:
-    job = get_job(job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id")
+def get_result(job_id: str, user: User = Depends(get_current_user)) -> ResultResponse:
+    job = require_own_job(get_job(job_id), user.id)
     return ResultResponse(job_id=job_id, status=job.status, result=job.result, error=job.error)
 
 
 @router.post("/tonic/correct", response_model=StatusResponse)
-def correct_tonic(req: TonicCorrectRequest) -> StatusResponse:
+def correct_tonic(req: TonicCorrectRequest, user: User = Depends(get_current_user)) -> StatusResponse:
     """Re-run the analysis pipeline with a user-supplied tonic, since
     automated Sa detection is not always reliable (octave/harmonic confusion)."""
-    job = get_job(req.job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id")
+    job = require_own_job(get_job(req.job_id), user.id)
     if req.tonic_hz <= 0:
         raise HTTPException(status_code=400, detail="tonic_hz must be positive")
 
@@ -76,9 +71,9 @@ def correct_tonic(req: TonicCorrectRequest) -> StatusResponse:
 
 
 @router.post("/export")
-def export_result(req: ExportRequest):
-    job = get_job(req.job_id)
-    if not job or not job.result:
+def export_result(req: ExportRequest, user: User = Depends(get_current_user)):
+    job = require_own_job(get_job(req.job_id), user.id)
+    if not job.result:
         raise HTTPException(status_code=404, detail="No completed result for this job_id")
 
     events = job.result.get("swar_events", [])
@@ -112,10 +107,8 @@ def export_result(req: ExportRequest):
 
 
 @router.post("/separate", response_model=SeparationStatusResponse)
-def start_separation(req: SeparateRequest) -> SeparationStatusResponse:
-    job = get_job(req.job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id")
+def start_separation(req: SeparateRequest, user: User = Depends(get_current_user)) -> SeparationStatusResponse:
+    job = require_own_job(get_job(req.job_id), user.id)
     if job.separation_status == "processing":
         raise HTTPException(status_code=409, detail="Separation already in progress for this job")
 
@@ -126,10 +119,8 @@ def start_separation(req: SeparateRequest) -> SeparationStatusResponse:
 
 
 @router.get("/separate/{job_id}/status", response_model=SeparationStatusResponse)
-def separation_status(job_id: str) -> SeparationStatusResponse:
-    job = get_job(job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id")
+def separation_status(job_id: str, user: User = Depends(get_current_user)) -> SeparationStatusResponse:
+    job = require_own_job(get_job(job_id), user.id)
     return SeparationStatusResponse(
         job_id=job_id,
         separation_status=job.separation_status,
@@ -147,9 +138,9 @@ def list_taals():
 
 
 @router.post("/taal/grid")
-def taal_grid(req: TaalGridRequest):
-    job = get_job(req.job_id)
-    if not job or not job.result:
+def taal_grid(req: TaalGridRequest, user: User = Depends(get_current_user)):
+    job = require_own_job(get_job(req.job_id), user.id)
+    if not job.result:
         raise HTTPException(status_code=404, detail="No completed result for this job_id")
 
     rhythm = job.result.get("rhythm")
@@ -163,10 +154,8 @@ def taal_grid(req: TaalGridRequest):
 
 
 @router.post("/raga/correct")
-def correct_raga(req: RagaCorrectRequest):
-    job = get_job(req.job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id")
+def correct_raga(req: RagaCorrectRequest, user: User = Depends(get_current_user)):
+    job = require_own_job(get_job(req.job_id), user.id)
     job.feedback.append({"type": "raga_correction", "raga_name": req.raga_name, "note": req.note})
     update_job(req.job_id, feedback=job.feedback)
     logger.info("Raga feedback recorded for job %s: %s", req.job_id, req.raga_name)
@@ -174,16 +163,14 @@ def correct_raga(req: RagaCorrectRequest):
 
 
 @router.post("/swar/correct")
-def correct_swar(req: SwarCorrectRequest):
+def correct_swar(req: SwarCorrectRequest, user: User = Depends(get_current_user)):
     """Ch.38: lets a learner correct a detected note. Stored as feedback on
     the job (same mechanism as raga corrections) rather than mutating the
     original detection, and kept even if the job is re-analyzed (manual
     tonic correction re-runs the pipeline but never clears job.feedback) -
     the point is the learner's correction survives, not that the detector
     silently "learns" from one person's single correction."""
-    job = get_job(req.job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id")
+    job = require_own_job(get_job(req.job_id), user.id)
     job.feedback = [f for f in job.feedback if not (f.get("type") == "swar_correction" and f.get("event_index") == req.event_index)]
     job.feedback.append({"type": "swar_correction", "event_index": req.event_index, "corrected_short": req.corrected_short, "note": req.note})
     update_job(req.job_id, feedback=job.feedback)
@@ -192,8 +179,6 @@ def correct_swar(req: SwarCorrectRequest):
 
 
 @router.get("/corrections")
-def get_corrections(job_id: str):
-    job = get_job(job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Unknown job_id")
+def get_corrections(job_id: str, user: User = Depends(get_current_user)):
+    job = require_own_job(get_job(job_id), user.id)
     return {"feedback": job.feedback}

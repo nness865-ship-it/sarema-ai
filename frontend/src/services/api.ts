@@ -25,6 +25,21 @@ import type {
 } from "../types/analysis";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000/api";
+const TOKEN_KEY = "sarema:auth_token";
+
+/** Ch.56: the account that uploaded a recording is the only account that
+ * can read/re-analyze/correct/export it or stream its audio back — these
+ * headers are what carry that ownership check to the backend. */
+function authHeaders(): Record<string, string> {
+  const token = localStorage.getItem(TOKEN_KEY);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+/** For plain <audio src="..."> tags, which can't set a header. */
+function withAuthQuery(url: string): string {
+  const token = localStorage.getItem(TOKEN_KEY);
+  return token ? `${url}?token=${encodeURIComponent(token)}` : url;
+}
 
 async function handle<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -43,40 +58,40 @@ async function handle<T>(res: Response): Promise<T> {
 export async function uploadAudio(file: File): Promise<UploadResponse> {
   const form = new FormData();
   form.append("file", file);
-  const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: form });
+  const res = await fetch(`${API_BASE}/upload`, { method: "POST", headers: authHeaders(), body: form });
   return handle<UploadResponse>(res);
 }
 
 export async function startAnalysis(jobId: string, manualTonicHz?: number): Promise<JobStatus> {
   const res = await fetch(`${API_BASE}/analyze`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ job_id: jobId, manual_tonic_hz: manualTonicHz ?? null }),
   });
   return handle<JobStatus>(res);
 }
 
 export async function getStatus(jobId: string): Promise<JobStatus> {
-  const res = await fetch(`${API_BASE}/analyze/${jobId}/status`);
+  const res = await fetch(`${API_BASE}/analyze/${jobId}/status`, { headers: authHeaders() });
   return handle<JobStatus>(res);
 }
 
 export async function getResult(jobId: string): Promise<{ job_id: string; status: string; result: AnalysisResult | null; error: string | null }> {
-  const res = await fetch(`${API_BASE}/analyze/${jobId}/result`);
+  const res = await fetch(`${API_BASE}/analyze/${jobId}/result`, { headers: authHeaders() });
   return handle(res);
 }
 
 export async function correctTonic(jobId: string, tonicHz: number): Promise<JobStatus> {
   const res = await fetch(`${API_BASE}/tonic/correct`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ job_id: jobId, tonic_hz: tonicHz }),
   });
   return handle<JobStatus>(res);
 }
 
 export function audioUrl(jobId: string): string {
-  return `${API_BASE}/audio/${jobId}`;
+  return withAuthQuery(`${API_BASE}/audio/${jobId}`);
 }
 
 export function exportUrl(): string {
@@ -86,7 +101,7 @@ export function exportUrl(): string {
 export async function exportResult(jobId: string, format: "csv" | "json" | "sargam"): Promise<Blob> {
   const res = await fetch(exportUrl(), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ job_id: jobId, format }),
   });
   if (!res.ok) throw new Error("Export failed");
@@ -96,25 +111,25 @@ export async function exportResult(jobId: string, format: "csv" | "json" | "sarg
 export async function startSeparation(jobId: string): Promise<SeparationStatus> {
   const res = await fetch(`${API_BASE}/separate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ job_id: jobId }),
   });
   return handle<SeparationStatus>(res);
 }
 
 export async function getSeparationStatus(jobId: string): Promise<SeparationStatus> {
-  const res = await fetch(`${API_BASE}/separate/${jobId}/status`);
+  const res = await fetch(`${API_BASE}/separate/${jobId}/status`, { headers: authHeaders() });
   return handle<SeparationStatus>(res);
 }
 
 export function stemUrl(jobId: string, which: "vocals" | "accompaniment"): string {
-  return `${API_BASE}/audio/${jobId}/stem/${which}`;
+  return withAuthQuery(`${API_BASE}/audio/${jobId}/stem/${which}`);
 }
 
 export async function getTaalGrid(jobId: string, taalName: string, samTime: number): Promise<MatraGrid> {
   const res = await fetch(`${API_BASE}/taal/grid`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ job_id: jobId, taal_name: taalName, sam_time: samTime }),
   });
   return handle<MatraGrid>(res);
@@ -128,7 +143,7 @@ export async function getTaals(): Promise<TaalDef[]> {
 export async function correctRaga(jobId: string, ragaName: string, note?: string): Promise<void> {
   await fetch(`${API_BASE}/raga/correct`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ job_id: jobId, raga_name: ragaName, note: note ?? null }),
   });
 }
@@ -136,7 +151,7 @@ export async function correctRaga(jobId: string, ragaName: string, note?: string
 export async function correctSwar(jobId: string, eventIndex: number, correctedShort: string, note?: string): Promise<void> {
   await fetch(`${API_BASE}/swar/correct`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ job_id: jobId, event_index: eventIndex, corrected_short: correctedShort, note: note ?? null }),
   });
 }
@@ -150,7 +165,7 @@ export interface JobFeedbackEntry {
 }
 
 export async function getCorrections(jobId: string): Promise<JobFeedbackEntry[]> {
-  const res = await fetch(`${API_BASE}/corrections?job_id=${encodeURIComponent(jobId)}`);
+  const res = await fetch(`${API_BASE}/corrections?job_id=${encodeURIComponent(jobId)}`, { headers: authHeaders() });
   const data = await handle<{ feedback: JobFeedbackEntry[] }>(res);
   return data.feedback;
 }
@@ -291,6 +306,30 @@ export async function getMe(token: string): Promise<AuthResponse> {
     headers: { Authorization: `Bearer ${token}` },
   });
   return handle<AuthResponse>(res);
+}
+
+export interface AccountExport {
+  account: { username: string; display_name: string; created_at: number };
+  analysis_jobs: Array<{
+    job_id: string;
+    filename: string;
+    status: string;
+    result: unknown;
+    feedback: unknown[];
+    created_at: number;
+    updated_at: number;
+  }>;
+  note: string;
+}
+
+export async function getAccountExport(): Promise<AccountExport> {
+  const res = await fetch(`${API_BASE}/account/export`, { headers: authHeaders() });
+  return handle<AccountExport>(res);
+}
+
+export async function deleteAccount(): Promise<{ status: string; jobs_removed: number; files_removed: number }> {
+  const res = await fetch(`${API_BASE}/account`, { method: "DELETE", headers: authHeaders() });
+  return handle(res);
 }
 
 export async function reimagineBandish(description: string, targetTaal: string): Promise<ReimaginedMatra[]> {
