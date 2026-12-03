@@ -393,6 +393,15 @@ export async function getLesson(lessonId: string): Promise<Lesson> {
   return handle<Lesson>(res);
 }
 
+export async function flagContentError(contentType: "raga" | "taal" | "lesson" | "reference", contentId: string, note: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/content/flags`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ content_type: contentType, content_id: contentId, note }),
+  });
+  await handle(res);
+}
+
 export async function generateLyrics(language: string, theme: string, ragaName?: string): Promise<string[]> {
   const res = await fetch(`${API_BASE}/lyrics/generate`, {
     method: "POST",

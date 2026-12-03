@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, CheckCircle2, Play, Wrench } from "lucide-react";
+import { BookOpen, CheckCircle2, Play, Wrench, X } from "lucide-react";
 import { getLesson, getLessons, getRagaLibraryPhrase } from "../services/api";
 import { getAudioContext } from "../utils/riyazAudio";
 import { createAmbientChain } from "../utils/ambience";
@@ -7,6 +7,7 @@ import { loadSample } from "../utils/sampleBank";
 import { playHarmoniumNote, resolveHarmoniumSample } from "../utils/harmonium";
 import { noteNameToHz } from "../utils/pitch";
 import { setPendingGuruPrompt } from "../utils/pendingGuruPrompt";
+import FlagErrorButton from "../components/FlagErrorButton";
 import type { Lesson, LessonSummary } from "../types/analysis";
 
 const CURRENT_LESSON_KEY = "sarema:current_lesson_id";
@@ -210,15 +211,19 @@ export default function LessonsPage() {
                     key={i}
                     onClick={() => answerSelfCheck(i)}
                     disabled={selectedOption !== null}
-                    className={`w-full text-left px-3 py-2 rounded-md border text-xs ${style} disabled:cursor-default`}
+                    className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-md border text-xs ${style} disabled:cursor-default`}
                   >
-                    {opt}
+                    <span>{opt}</span>
+                    {selectedOption !== null && isCorrect && <CheckCircle2 size={14} className="shrink-0" />}
+                    {selectedOption !== null && isSelected && !isCorrect && <X size={14} className="shrink-0" />}
                   </button>
                 );
               })}
             </div>
             {selectedOption !== null && <p className="text-xs text-[var(--sarema-ivory-dim)]">{lesson.self_check.explanation}</p>}
           </div>
+
+          <FlagErrorButton contentType="lesson" contentId={lesson.id} />
         </div>
       )}
     </div>

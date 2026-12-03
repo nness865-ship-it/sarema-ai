@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getForms, getTaals } from "../services/api";
+import FlagErrorButton from "../components/FlagErrorButton";
 import type { FormEntry, TaalDef } from "../types/analysis";
 
 function TaalCard({ taal }: { taal: TaalDef }) {
@@ -23,6 +24,7 @@ function TaalCard({ taal }: { taal: TaalDef }) {
           ))}
         </p>
       )}
+      <FlagErrorButton contentType="taal" contentId={taal.name} />
     </div>
   );
 }
@@ -80,6 +82,7 @@ export default function ReferenceLibrary() {
             <div key={f.heading} className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-4 space-y-1.5">
               <h3 className="text-sm font-medium text-[var(--sarema-ivory)]">{f.heading}</h3>
               <p className="text-xs text-[var(--sarema-ivory-dim)] leading-relaxed">{f.text}</p>
+              <FlagErrorButton contentType="reference" contentId={f.heading} />
             </div>
           ))}
         </div>

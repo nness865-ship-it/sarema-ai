@@ -12,6 +12,7 @@ backend/dataset/raw/*
 backend/storage/app.db
 backend/storage/guru/*
 !backend/storage/guru/.gitkeep
+backend/storage/content_flags.json
 
 frontend/node_modules/
 frontend/dist/

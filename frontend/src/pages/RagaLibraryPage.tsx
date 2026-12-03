@@ -6,6 +6,7 @@ import { SWAR_SHORT_MAP } from "../utils/swarShorts";
 import { addSrsItem, loadSrsItems } from "../utils/spacedRepetition";
 import RagaPhraseRow from "../components/RagaPhraseRow";
 import GlossaryTerm from "../components/GlossaryTerm";
+import FlagErrorButton from "../components/FlagErrorButton";
 import type { RagaLibraryEntry } from "../types/analysis";
 
 const TIME_LABELS: Record<string, string> = {
@@ -80,6 +81,9 @@ function RagaDetail({ raga, tonicHz }: { raga: RagaLibraryEntry; tonicHz: number
         <BookmarkPlus size={12} /> {queued ? "In review queue" : "Add pakad to review"}
       </button>
       <RagaPhraseRow ragaName={raga.name} phraseType="taan" label="Alankar" tonicHz={tonicHz} />
+      <div className="mt-2">
+        <FlagErrorButton contentType="raga" contentId={raga.name} />
+      </div>
     </div>
   );
 }
