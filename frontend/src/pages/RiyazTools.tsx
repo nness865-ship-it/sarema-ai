@@ -1,3 +1,4 @@
+import { useState } from "react";
 import TanpuraPlayer from "../components/TanpuraPlayer";
 import TaalMetronome from "../components/TaalMetronome";
 import CustomTaalBuilder from "../components/CustomTaalBuilder";
@@ -10,32 +11,68 @@ import BolNotationEditor from "../components/BolNotationEditor";
 import Tuner from "../components/Tuner";
 import KaraokeRiyaz from "../components/KaraokeRiyaz";
 
+type RiyazTab = "drone" | "taal" | "phrase" | "karaoke";
+
+const TABS: { id: RiyazTab; label: string }[] = [
+  { id: "drone", label: "Drone & Tuning" },
+  { id: "taal", label: "Taal & Rhythm" },
+  { id: "phrase", label: "Phrase & Taan Practice" },
+  { id: "karaoke", label: "Karaoke Riyaz" },
+];
+
 export default function RiyazTools() {
+  const [tab, setTab] = useState<RiyazTab>("drone");
+
   return (
     <div className="max-w-3xl mx-auto px-6 py-8 space-y-5">
       <div>
-        <h1 className="text-xl font-semibold text-[var(--sarema-ivory)]">Riyaz Tools</h1>
+        <h1 className="text-xl font-semibold text-[var(--sarema-ivory)]">Riyaz Studio</h1>
         <p className="text-sm text-[var(--sarema-ivory-dim)] mt-1">
-          Daily practice companions — a tanpura drone to sing against, a taal metronome to keep cycle, a builder for
-          your own taals, a tool to reimagine a known bandish in a different taal, a phrase editor to build and save
-          swara phrases, a way to fit a saved or typed phrase to a taal's matras, a generator for standard alankar
-          patterns and a builder for practice taans, a bol notation editor for tabla compositions, a standalone
-          tuner for checking a sung or played note against your Sa, and a karaoke-style mode that plays drone/taal
-          while you record yourself and shows the pitch contour right away. Looking for the AI tutor? That's the
-          Guru tab above.
+          Eleven daily practice companions, grouped below so you're not scrolling past ten other tools to reach the
+          one you want. Looking for the AI tutor? That's Guru in the sidebar.
         </p>
       </div>
-      <TanpuraPlayer />
-      <TaalMetronome />
-      <CustomTaalBuilder />
-      <BandishResetter />
-      <PhraseEditor />
-      <PaltaTaalPlayer />
-      <AlankarGenerator />
-      <TaanBuilder />
-      <BolNotationEditor />
-      <Tuner />
-      <KaraokeRiyaz />
+
+      <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit overflow-x-auto">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              tab === t.id ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "drone" && (
+        <div className="space-y-5">
+          <TanpuraPlayer />
+          <Tuner />
+        </div>
+      )}
+
+      {tab === "taal" && (
+        <div className="space-y-5">
+          <TaalMetronome />
+          <CustomTaalBuilder />
+          <PaltaTaalPlayer />
+          <BolNotationEditor />
+        </div>
+      )}
+
+      {tab === "phrase" && (
+        <div className="space-y-5">
+          <PhraseEditor />
+          <AlankarGenerator />
+          <TaanBuilder />
+          <BandishResetter />
+        </div>
+      )}
+
+      {tab === "karaoke" && <KaraokeRiyaz />}
     </div>
   );
 }
