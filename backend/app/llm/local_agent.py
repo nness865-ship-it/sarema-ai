@@ -9,10 +9,9 @@ import json
 import os
 import re
 
-import ollama
-
 from app.analysis.raga_knowledge import RAGA_BY_NAME
 from app.llm.guru_tools import TOOL_SCHEMAS, dispatch, get_phrase_tool
+from app.llm.provider import chat as llm_chat
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -217,7 +216,7 @@ def run_turn(session_id: str, history: list[dict], user_message: str, goals: str
     tool_log: list[dict] = []
 
     for _ in range(MAX_TOOL_ITERATIONS):
-        response = ollama.chat(model=MODEL_NAME, messages=messages, tools=TOOL_SCHEMAS, options=OLLAMA_OPTIONS)
+        response = llm_chat(model=MODEL_NAME, messages=messages, tools=TOOL_SCHEMAS, options=OLLAMA_OPTIONS)
         message = response["message"]
         tool_calls = list(message.tool_calls or [])
 
@@ -244,7 +243,7 @@ def run_turn(session_id: str, history: list[dict], user_message: str, goals: str
                         ),
                     },
                 ]
-                retry_response = ollama.chat(model=MODEL_NAME, messages=retry_messages, tools=TOOL_SCHEMAS, options=OLLAMA_OPTIONS)
+                retry_response = llm_chat(model=MODEL_NAME, messages=retry_messages, tools=TOOL_SCHEMAS, options=OLLAMA_OPTIONS)
                 retry_message = retry_response["message"]
                 retry_text = retry_message.content or ""
                 if not (retry_message.tool_calls or []) and retry_text and not _looks_malformed(retry_text):

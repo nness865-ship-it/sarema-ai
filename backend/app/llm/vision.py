@@ -10,8 +10,7 @@ rather than asking it to do something it can't.
 
 import os
 
-import ollama
-
+from app.llm.provider import chat as llm_chat
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -32,7 +31,7 @@ def describe_image(image_path: str, user_question: str = "") -> str:
     if user_question.strip():
         prompt += f"\n\nThe student also asked: {user_question.strip()}"
     try:
-        response = ollama.chat(
+        response = llm_chat(
             model=VISION_MODEL_NAME,
             messages=[{"role": "user", "content": prompt, "images": [image_path]}],
             # Unload immediately after this call. The main chat model

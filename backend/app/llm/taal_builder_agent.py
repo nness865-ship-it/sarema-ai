@@ -9,9 +9,8 @@ far more reliably than free-form chat with tool calls.
 import json
 import os
 
-import ollama
-
 from app.audio.rhythm_detection import KNOWN_TAALS
+from app.llm.provider import chat as llm_chat
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -83,7 +82,7 @@ def generate_taal_structure(description: str) -> list[dict]:
         raise TaalGenerationError("Description is empty.")
 
     try:
-        response = ollama.chat(
+        response = llm_chat(
             model=MODEL_NAME,
             messages=[
                 {"role": "system", "content": _build_system_prompt()},

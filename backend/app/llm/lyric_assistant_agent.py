@@ -10,8 +10,7 @@ labeled as an AI suggestion to edit freely, never as sourced material.
 import json
 import os
 
-import ollama
-
+from app.llm.provider import chat as llm_chat
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -63,7 +62,7 @@ def generate_lyrics(language: str, theme: str, raga_name: str | None = None) -> 
     if theme not in THEMES:
         theme = THEMES[0]
     try:
-        response = ollama.chat(
+        response = llm_chat(
             model=MODEL_NAME,
             messages=[
                 {"role": "system", "content": _build_system_prompt(language, theme, raga_name)},
