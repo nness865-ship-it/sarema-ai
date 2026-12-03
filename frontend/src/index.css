@@ -49,6 +49,30 @@ h1, h2, .font-display {
   transition-timing-function: ease;
 }
 
+/* Ch.58: a visible keyboard-focus indicator on every interactive element,
+   not just whatever the browser default happens to be — gold outline reads
+   clearly against this dark theme and the surrounding content, consistently
+   across every tool. */
+:focus-visible {
+  outline: 2px solid var(--sarema-gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Ch.58: a learner can ask the OS for less motion; honor that everywhere
+   instead of only in hand-picked spots, since any component could add an
+   animation later. Keeps transitions functional (color/opacity still
+   change) but removes movement/duration that reduced-motion users asked
+   to avoid. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
