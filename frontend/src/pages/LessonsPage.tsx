@@ -174,14 +174,14 @@ export default function LessonsPage() {
                   <span
                     key={i}
                     className={`px-2.5 py-1.5 rounded-md border text-sm font-semibold font-mono ${
-                      playingIdx === i ? "bg-[var(--sarema-gold)] text-[#15130f] border-[var(--sarema-gold)]" : "border-[var(--sarema-border)] text-[var(--sarema-ivory)]"
+                      playingIdx === i ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] border-[var(--sarema-gold)]" : "border-[var(--sarema-border)] text-[var(--sarema-ivory)]"
                     }`}
                   >
                     {n.sargam}
                   </span>
                 ))}
               </div>
-              <button onClick={playPhrase} className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-3.5 py-1.5 text-xs font-medium hover:bg-[var(--sarema-gold-soft)]">
+              <button onClick={playPhrase} className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3.5 py-1.5 text-xs font-medium hover:bg-[var(--sarema-gold-soft)]">
                 <Play size={12} /> Play
               </button>
             </div>

@@ -193,7 +193,7 @@ export default function KaraokeRiyaz() {
           className={
             recording
               ? "flex items-center gap-1.5 rounded bg-[var(--sarema-surface-2)] border border-[var(--sarema-border)] px-4 py-2 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]"
-              : "flex items-center gap-1.5 rounded bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium"
+              : "flex items-center gap-1.5 rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium"
           }
         >
           {recording ? (

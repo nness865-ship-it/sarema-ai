@@ -22,6 +22,11 @@
   --sarema-danger: #c8604a;
   --sarema-success: #7fae6a;
   --sarema-warning: #c9974b;
+  /* Text color for content placed directly on a --sarema-gold/-gold-soft
+     background (buttons, active tab pills) — kept separate from the gold
+     value itself since some themes' accent is too dark for near-black text
+     to meet WCAG AA contrast (4.5:1). #15130f on #c9a24b measures ~7.7:1. */
+  --sarema-on-gold: #15130f;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
@@ -44,6 +49,11 @@
   --sarema-danger: #963a30;
   --sarema-success: #4d7a52;
   --sarema-warning: #8a6a1f;
+  /* Both the brown gold (#9c6b2e, ~4.0:1 vs black) and the burgundy
+     gold-soft (#8a3f33, ~2.5:1 vs black) read far better with light text
+     (~4.6:1 and ~7.4:1 respectively) than with this theme's own near-black
+     ink color. */
+  --sarema-on-gold: #fbf6ea;
 
   --shadow-sm: 0 1px 2px rgba(60, 50, 30, 0.08);
   --shadow-md: 0 4px 16px -4px rgba(60, 50, 30, 0.14), 0 2px 6px -2px rgba(60, 50, 30, 0.08);
@@ -66,6 +76,7 @@
   --sarema-danger: #a85248;
   --sarema-success: #6fae7f;
   --sarema-warning: #c08a3f;
+  --sarema-on-gold: #0e1713;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
@@ -88,6 +99,7 @@
   --sarema-danger: #d16a8a;
   --sarema-success: #5fae8a;
   --sarema-warning: #d0a05f;
+  --sarema-on-gold: #0d0f1a;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
@@ -110,11 +122,43 @@
   --sarema-danger: #a33b32;
   --sarema-success: #4a7a52;
   --sarema-warning: #8a6a1f;
+  /* This theme's "gold" is a muted grey (#5a5650, ~2.5:1 vs near-black) —
+     light text reads far better on it (~7.3:1). */
+  --sarema-on-gold: #fafafa;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.1), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 16px 48px -12px rgba(0, 0, 0, 0.14), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
   --shadow-gold: 0 0 0 1px rgba(90, 86, 80, 0.12), 0 8px 24px -8px rgba(90, 86, 80, 0.18);
+}
+
+/* Obsidian Noir — a true-black canvas with one restrained pale-blue accent,
+   used exactly the way every other theme already uses its own accent
+   (primary actions, active states, focus) rather than spread across the
+   page. Inspired by a monochrome/status-only design brief; translated into
+   this app's existing accent-token role instead of copying its unrelated
+   marketing-page layout. */
+:root[data-theme="noir"] {
+  --sarema-bg: #000000;
+  --sarema-surface: #0b0b0b;
+  --sarema-surface-2: #121212;
+  --sarema-surface-3: #1a1a1a;
+  --sarema-border: #1d1d1d;
+  --sarema-gold: #a3cfff;
+  --sarema-gold-soft: #c7e3ff;
+  --sarema-ivory: #f9f8f9;
+  --sarema-ivory-dim: #8f8f8e;
+  --sarema-danger: #e2675a;
+  --sarema-success: #6fcf8a;
+  --sarema-warning: #e0b84f;
+  /* #a3cfff is light enough that near-black text measures ~11.4:1 against
+     it — the best on-gold contrast of any theme here. */
+  --sarema-on-gold: #0a0a0a;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 16px 48px -12px rgba(0, 0, 0, 0.8), 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+  --shadow-gold: 0 0 0 1px rgba(163, 207, 255, 0.25), 0 8px 24px -8px rgba(163, 207, 255, 0.35);
 }
 
 :root {

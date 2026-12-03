@@ -41,7 +41,7 @@ export default function SeparationPanel({ jobId, activeSource, onSourceChange }:
         {(!status || status.separation_status === "not_requested") && (
           <button
             onClick={trigger}
-            className="flex items-center gap-1.5 rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
+            className="flex items-center gap-1.5 rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
           >
             Run separation (Demucs)
           </button>

@@ -132,7 +132,7 @@ export default function SwarTimeline({ events, duration, onSeek, jobId }: Props)
             <button
               onClick={save}
               disabled={!draftShort || saving}
-              className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[#15130f] px-2.5 py-1 font-medium disabled:opacity-50"
+              className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-2.5 py-1 font-medium disabled:opacity-50"
             >
               <Pencil size={12} /> Save correction
             </button>

@@ -59,7 +59,7 @@ export default function PostSessionReflection({ context }: { context: string }) 
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <button onClick={save} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-xs font-medium">
+        <button onClick={save} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-xs font-medium">
           Save reflection
         </button>
         <button onClick={() => setOpen(false)} className="text-xs text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">

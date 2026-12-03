@@ -24,7 +24,7 @@ export default function WeeklyReview() {
       {!review && (
         <button
           onClick={generate}
-          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
+          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
         >
           <Sparkles size={14} /> Generate this week's review
         </button>

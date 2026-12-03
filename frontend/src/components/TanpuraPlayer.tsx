@@ -276,7 +276,7 @@ A real tanpura recording, tuned per-key. Sa and {second} are the instrument's ow
       <button
         disabled={samaMissing}
         onClick={() => (playing ? stop() : start())}
-        className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-5 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+        className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-5 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
       >
         {playing ? <Pause size={16} /> : <Play size={16} />} {playing ? "Stop" : "Play"}
       </button>

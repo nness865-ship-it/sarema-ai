@@ -418,7 +418,7 @@ export default function GuruChat() {
                 key={i}
                 className={`px-2.5 py-1.5 rounded-md border text-sm font-semibold font-mono transition-colors ${
                   playingIdx === i
-                    ? "bg-[var(--sarema-gold)] text-[#15130f] border-[var(--sarema-gold)]"
+                    ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] border-[var(--sarema-gold)]"
                     : "border-[var(--sarema-border)] text-[var(--sarema-ivory)]"
                 }`}
               >
@@ -458,7 +458,7 @@ export default function GuruChat() {
             </div>
             <button
               onClick={playPhrase}
-              className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
+              className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
             >
               <Play size={14} /> Play phrase
             </button>
@@ -499,7 +499,7 @@ export default function GuruChat() {
           </p>
           <button
             onClick={openInTaalBuilder}
-            className="flex items-center gap-1.5 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-3.5 py-1.5 text-xs font-medium hover:bg-[var(--sarema-gold-soft)] shrink-0"
+            className="flex items-center gap-1.5 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3.5 py-1.5 text-xs font-medium hover:bg-[var(--sarema-gold-soft)] shrink-0"
           >
             <Drum size={12} /> Open in Taal Builder
           </button>
@@ -598,7 +598,7 @@ export default function GuruChat() {
         <button
           onClick={() => send(input)}
           disabled={sending || (!input.trim() && !pendingImage)}
-          className="flex items-center gap-1.5 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
         >
           <Send size={14} /> Send
         </button>

@@ -178,7 +178,7 @@ export default function EarTrainingPage() {
         </p>
 
         {!question ? (
-          <button onClick={start} className="flex items-center gap-1.5 rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium">
+          <button onClick={start} className="flex items-center gap-1.5 rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium">
             <Ear size={14} /> Start
           </button>
         ) : (
@@ -243,7 +243,7 @@ export default function EarTrainingPage() {
             {feedback && <p className="text-sm text-[var(--sarema-gold-soft)] mb-3">{feedback}</p>}
 
             {picked !== null && (
-              <button onClick={start} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium">
+              <button onClick={start} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium">
                 Next
               </button>
             )}

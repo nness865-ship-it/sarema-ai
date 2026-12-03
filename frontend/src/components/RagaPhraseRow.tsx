@@ -100,7 +100,7 @@ export default function RagaPhraseRow({ ragaName, phraseType, label, tonicHz }: 
             <span
               key={i}
               className={`px-1.5 py-0.5 rounded text-sm font-mono ${
-                i === playingIndex ? "bg-[var(--sarema-gold)] text-[#15130f]" : "bg-[var(--sarema-surface-2)] text-[var(--sarema-ivory)]"
+                i === playingIndex ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : "bg-[var(--sarema-surface-2)] text-[var(--sarema-ivory)]"
               }`}
             >
               {SWAR_SHORT_MAP[n.short]?.letter ?? n.sargam}

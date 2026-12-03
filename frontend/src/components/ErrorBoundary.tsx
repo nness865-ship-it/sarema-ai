@@ -43,7 +43,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             <p className="text-xs text-[var(--sarema-ivory-dim)]/70 font-mono mb-4 break-words">{this.state.error.message}</p>
             <button
               onClick={() => window.location.reload()}
-              className="rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium"
+              className="rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium"
             >
               Reload
             </button>

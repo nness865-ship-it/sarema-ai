@@ -340,7 +340,7 @@ export default function CustomTaalBuilder() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={loadPendingChatTaal}
-              className="text-xs px-3 py-1 rounded-full bg-[var(--sarema-gold)] text-[#15130f] font-medium hover:bg-[var(--sarema-gold-soft)]"
+              className="text-xs px-3 py-1 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] font-medium hover:bg-[var(--sarema-gold-soft)]"
             >
               Load
             </button>
@@ -469,7 +469,7 @@ export default function CustomTaalBuilder() {
             <button
               onClick={fillFromPastedText}
               disabled={!pasteText.trim()}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-[var(--sarema-gold)] text-[#15130f] font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
             >
               <ClipboardPaste size={12} /> Fill beats
             </button>
@@ -506,7 +506,7 @@ export default function CustomTaalBuilder() {
             <button
               onClick={fillFromAIDescription}
               disabled={!aiDescription.trim() || aiLoading}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-[var(--sarema-gold)] text-[#15130f] font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
             >
               <Sparkles size={12} /> {aiLoading ? "Thinking…" : "Build with Guru"}
             </button>
@@ -702,7 +702,7 @@ export default function CustomTaalBuilder() {
       <button
         disabled={filledCount === 0}
         onClick={() => (playing ? stop() : start())}
-        className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-5 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+        className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-5 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
       >
         {playing ? <Pause size={16} /> : <Play size={16} />} {playing ? "Stop" : "Play"}
       </button>

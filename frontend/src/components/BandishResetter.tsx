@@ -173,7 +173,7 @@ export default function BandishResetter() {
         <button
           onClick={reimagine}
           disabled={!description.trim() || loading}
-          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
         >
           <Shuffle size={14} /> {loading ? "Reimagining…" : "Reimagine"}
         </button>
@@ -258,7 +258,7 @@ export default function BandishResetter() {
             </div>
             <button
               onClick={() => (playing ? stop() : play())}
-              className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
+              className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
             >
               {playing ? <Pause size={14} /> : <Play size={14} />} {playing ? "Stop" : "Play"}
             </button>

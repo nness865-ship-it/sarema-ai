@@ -264,7 +264,7 @@ export default function PhraseEditor() {
         <div className="flex items-center justify-between gap-3 mb-4 rounded border border-[var(--sarema-gold)]/50 bg-[var(--sarema-gold)]/10 px-3 py-2 text-xs text-[var(--sarema-gold-soft)]">
           <span>Open {pendingName} here? This replaces what's in the editor now.</span>
           <div className="flex items-center gap-2">
-            <button onClick={loadPendingPhrase} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-2 py-1 font-medium">
+            <button onClick={loadPendingPhrase} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-2 py-1 font-medium">
               Open
             </button>
             <button onClick={dismissPendingPhrase} className="rounded border border-[var(--sarema-border)] px-2 py-1">
@@ -317,7 +317,7 @@ export default function PhraseEditor() {
             title={it.short ? `Hear ${noteLabel(it)}` : "Rest"}
             className={`text-xs font-semibold font-mono rounded px-1.5 py-0.5 border transition-colors ${
               playing && playingIndex === i
-                ? "bg-[var(--sarema-gold)] text-[#15130f] border-[var(--sarema-gold)]"
+                ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] border-[var(--sarema-gold)]"
                 : "border-[var(--sarema-border)] text-[var(--sarema-ivory)] hover:border-[var(--sarema-gold)]/50"
             } ${!it.short ? "opacity-50 cursor-default" : "cursor-pointer"}`}
           >
@@ -394,7 +394,7 @@ export default function PhraseEditor() {
         <button
           onClick={() => (playing ? stop() : playPhrase())}
           disabled={items.length === 0}
-          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
         >
           <Play size={14} /> {playing ? "Stop" : "Play phrase"}
         </button>
@@ -422,7 +422,7 @@ export default function PhraseEditor() {
         <button
           onClick={handleSave}
           disabled={!name.trim() || items.length === 0}
-          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
         >
           <Save size={14} /> {selectedId ? "Update" : "Save"}
         </button>

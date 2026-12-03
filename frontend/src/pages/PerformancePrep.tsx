@@ -109,7 +109,7 @@ export default function PerformancePrep() {
             />
             bpm
           </label>
-          <button onClick={addItem} className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium">
+          <button onClick={addItem} className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium">
             <Plus size={14} /> Add
           </button>
         </div>
@@ -163,7 +163,7 @@ export default function PerformancePrep() {
                         placeholder="What felt stable, what to work on…"
                         className="flex-1 rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2.5 py-1.5 text-sm text-[var(--sarema-ivory)]"
                       />
-                      <button onClick={() => saveTake(item.id)} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium">
+                      <button onClick={() => saveTake(item.id)} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium">
                         Log
                       </button>
                     </div>

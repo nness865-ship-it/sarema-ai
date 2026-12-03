@@ -51,7 +51,7 @@ export default function Uploader({ onFileSelected, disabled }: Props) {
               onFileSelected(pendingFile);
               setPendingFile(null);
             }}
-            className="px-4 py-1.5 rounded-full text-sm bg-[var(--sarema-gold)] text-[#15130f] font-medium"
+            className="px-4 py-1.5 rounded-full text-sm bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] font-medium"
           >
             Upload for analysis
           </button>

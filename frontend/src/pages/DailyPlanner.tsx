@@ -162,7 +162,7 @@ export default function DailyPlanner() {
             </label>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
-            <button onClick={generate} className="rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]">
+            <button onClick={generate} className="rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]">
               Generate today's plan
             </button>
             <button onClick={startRestDay} className="rounded-full border border-[var(--sarema-border)] text-[var(--sarema-ivory-dim)] px-4 py-2 text-sm hover:border-[var(--sarema-gold)]/50 hover:text-[var(--sarema-gold)]">
@@ -263,7 +263,7 @@ export default function DailyPlanner() {
                   placeholder="Note (optional)"
                   className="flex-1 min-w-[160px] rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2.5 py-1.5 text-sm text-[var(--sarema-ivory)]"
                 />
-                <button onClick={addManualItem} className="flex items-center gap-1 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-xs font-medium hover:bg-[var(--sarema-gold-soft)]">
+                <button onClick={addManualItem} className="flex items-center gap-1 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--sarema-gold-soft)]">
                   <Plus size={12} /> Add
                 </button>
               </div>

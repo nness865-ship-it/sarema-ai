@@ -57,7 +57,7 @@ export default function ReviewPage() {
                 <button onClick={() => grade(current.id, 1)} className="rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">
                   Hard
                 </button>
-                <button onClick={() => grade(current.id, 2)} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium">
+                <button onClick={() => grade(current.id, 2)} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium">
                   Good
                 </button>
                 <button onClick={() => grade(current.id, 3)} className="rounded border border-emerald-400/50 text-emerald-400 px-3 py-1.5 text-sm hover:bg-emerald-400/10">
@@ -66,7 +66,7 @@ export default function ReviewPage() {
               </div>
             </>
           ) : (
-            <button onClick={() => reveal(current.id)} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium">
+            <button onClick={() => reveal(current.id)} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium">
               Show answer
             </button>
           )}

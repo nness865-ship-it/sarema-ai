@@ -39,7 +39,7 @@ export default function RiyazTools() {
             key={t.id}
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-              tab === t.id ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+              tab === t.id ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
             }`}
           >
             {t.label}

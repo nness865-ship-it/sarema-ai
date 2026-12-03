@@ -55,7 +55,7 @@ export default function TonicPanel({ tonic, onCorrect, busy }: Props) {
                   setEditing(false);
                 }
               }}
-              className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+              className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
             >
               <Check size={14} /> Apply & re-analyze
             </button>

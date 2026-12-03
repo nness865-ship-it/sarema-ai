@@ -338,7 +338,7 @@ export default function BandishMaker() {
             placeholder="Tags (comma-separated)"
             className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]"
           />
-          <button onClick={handleSave} className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium">
+          <button onClick={handleSave} className="flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium">
             <Save size={14} /> {selectedId ? "Save version" : "Save"}
           </button>
           <button onClick={newBandish} className="rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">

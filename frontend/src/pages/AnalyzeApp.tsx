@@ -162,7 +162,7 @@ export default function AnalyzeApp() {
             <button
               onClick={() => setInputMode("upload")}
               className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                inputMode === "upload" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+                inputMode === "upload" ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
               }`}
             >
               Upload a file
@@ -170,7 +170,7 @@ export default function AnalyzeApp() {
             <button
               onClick={() => setInputMode("record")}
               className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                inputMode === "record" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+                inputMode === "record" ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
               }`}
             >
               Record here
@@ -240,7 +240,7 @@ export default function AnalyzeApp() {
                 onClick={() => setResultTab(t.id)}
                 className={`px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                   resultTab === t.id
-                    ? "bg-[var(--sarema-gold)] text-[#15130f]"
+                    ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]"
                     : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
                 }`}
               >

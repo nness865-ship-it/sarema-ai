@@ -105,7 +105,7 @@ export default function TakeComparison({ events }: { events: SwarEvent[] }) {
             <option key={p.value} value={p.value}>{p.label}</option>
           ))}
         </select>
-        <button onClick={run} disabled={loading || !ragaName} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium disabled:opacity-50">
+        <button onClick={run} disabled={loading || !ragaName} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium disabled:opacity-50">
           {loading ? "Comparing…" : "Compare"}
         </button>
         <button onClick={() => setOpen(false)} className="text-sm text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">

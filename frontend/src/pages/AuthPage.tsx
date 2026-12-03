@@ -39,7 +39,7 @@ export default function AuthPage() {
               type="button"
               onClick={() => setMode("login")}
               className={`flex-1 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                mode === "login" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)]"
+                mode === "login" ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : "text-[var(--sarema-ivory-dim)]"
               }`}
             >
               Log in
@@ -48,7 +48,7 @@ export default function AuthPage() {
               type="button"
               onClick={() => setMode("register")}
               className={`flex-1 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                mode === "register" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)]"
+                mode === "register" ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : "text-[var(--sarema-ivory-dim)]"
               }`}
             >
               Sign up
@@ -97,7 +97,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-[var(--sarema-gold)] text-[#15130f] py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+              className="w-full rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
             >
               {loading ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
             </button>

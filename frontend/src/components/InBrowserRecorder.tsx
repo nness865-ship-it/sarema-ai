@@ -96,7 +96,7 @@ export default function InBrowserRecorder({ onUse, disabled }: Props) {
           first (below, after analysis) before trusting pitch/swara detail.
         </p>
         <div className="flex justify-center gap-2">
-          <button onClick={() => setAccompanied(false)} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-4 py-1.5 text-sm font-medium">
+          <button onClick={() => setAccompanied(false)} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-1.5 text-sm font-medium">
             Solo
           </button>
           <button onClick={() => setAccompanied(true)} className="rounded border border-[var(--sarema-border)] px-4 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">
@@ -128,7 +128,7 @@ export default function InBrowserRecorder({ onUse, disabled }: Props) {
             className={
               recording
                 ? "flex items-center gap-1.5 mx-auto rounded bg-[var(--sarema-surface-2)] border border-[var(--sarema-border)] px-4 py-2 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]"
-                : "flex items-center gap-1.5 mx-auto rounded bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium disabled:opacity-50"
+                : "flex items-center gap-1.5 mx-auto rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium disabled:opacity-50"
             }
           >
             {recording ? (
@@ -153,7 +153,7 @@ export default function InBrowserRecorder({ onUse, disabled }: Props) {
             analyze it, or discard and try again.
           </p>
           <div className="flex justify-center gap-2">
-            <button onClick={useTake} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-4 py-1.5 text-sm font-medium">
+            <button onClick={useTake} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-1.5 text-sm font-medium">
               Use this take for analysis
             </button>
             <button onClick={discard} className="rounded border border-[var(--sarema-border)] px-4 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">

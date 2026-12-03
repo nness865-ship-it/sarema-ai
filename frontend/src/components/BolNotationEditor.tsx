@@ -336,7 +336,7 @@ export default function BolNotationEditor() {
         <button
           onClick={() => fit()}
           disabled={!phrase.trim() || !taal}
-          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
         >
           <Drum size={14} /> Fit to Taal
         </button>
@@ -373,7 +373,7 @@ export default function BolNotationEditor() {
                     type="button"
                     onClick={(e) => onItemClick(mi, ii, e)}
                     className={`text-[11px] font-semibold font-mono text-[var(--sarema-ivory)] rounded px-0.5 ${
-                      isSelected ? "bg-[var(--sarema-gold)] text-[#15130f]" : ""
+                      isSelected ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : ""
                     }`}
                   >
                     {bolLabel(it)}
@@ -415,7 +415,7 @@ export default function BolNotationEditor() {
             </div>
             <button
               onClick={() => (playing ? stop() : play())}
-              className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
+              className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
             >
               {playing ? <Pause size={14} /> : <Play size={14} />} {playing ? "Stop" : "Play"}
             </button>
@@ -445,7 +445,7 @@ export default function BolNotationEditor() {
         <button
           onClick={handleSaveComposition}
           disabled={!name.trim() || !phrase.trim()}
-          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
         >
           <Save size={14} /> {selectedCompositionId ? "Update" : "Save"}
         </button>

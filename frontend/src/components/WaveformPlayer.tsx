@@ -86,7 +86,7 @@ export default function WaveformPlayer({ audioUrl, seekToTime, loopRegion, onRea
       <div className="flex items-center gap-3 mb-3">
         <button
           onClick={() => wsRef.current?.playPause()}
-          className="flex items-center justify-center w-9 h-9 rounded-full bg-[var(--sarema-gold)] text-[#15130f] hover:bg-[var(--sarema-gold-soft)] transition-colors"
+          className="flex items-center justify-center w-9 h-9 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] hover:bg-[var(--sarema-gold-soft)] transition-colors"
           aria-label={isPlaying ? "Pause" : "Play"}
         >
           {isPlaying ? <Pause size={16} /> : <Play size={16} />}
@@ -107,7 +107,7 @@ export default function WaveformPlayer({ audioUrl, seekToTime, loopRegion, onRea
               onClick={() => setPlaybackRate(r)}
               className={`text-xs px-2 py-0.5 rounded ${
                 rate === r
-                  ? "bg-[var(--sarema-gold)] text-[#15130f]"
+                  ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]"
                   : "bg-[var(--sarema-surface-2)] text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
               }`}
             >

@@ -63,7 +63,7 @@ export default function LyricAssistant({ ragaName, onInsert }: { ragaName?: stri
               <option key={t} value={t}>{t}</option>
             ))}
           </select>
-          <button onClick={run} disabled={loading} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-2.5 py-1 font-medium disabled:opacity-50">
+          <button onClick={run} disabled={loading} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-2.5 py-1 font-medium disabled:opacity-50">
             {loading ? "Writing…" : "Generate"}
           </button>
           <button onClick={() => setOpen(false)} className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]">

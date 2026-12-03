@@ -75,7 +75,7 @@ export default function TaanBuilder() {
       <button
         onClick={generate}
         disabled={!seed.trim()}
-        className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50 mb-3"
+        className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50 mb-3"
       >
         Generate taan
       </button>

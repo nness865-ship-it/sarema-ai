@@ -80,7 +80,7 @@ export default function RehearsalCountIn({ tempoBpm, matrasPerCycle = 16 }: { te
           className={
             running
               ? "flex items-center gap-1 rounded bg-[var(--sarema-surface)] border border-[var(--sarema-border)] px-2.5 py-1 text-xs text-[var(--sarema-ivory)]"
-              : "flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[#15130f] px-2.5 py-1 text-xs font-medium"
+              : "flex items-center gap-1 rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-2.5 py-1 text-xs font-medium"
           }
         >
           {running ? (

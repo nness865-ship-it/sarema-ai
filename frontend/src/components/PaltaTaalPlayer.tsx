@@ -290,7 +290,7 @@ export default function PaltaTaalPlayer() {
         <div className="flex items-center justify-between gap-3 mb-2 rounded border border-[var(--sarema-gold)]/50 bg-[var(--sarema-gold)]/10 px-3 py-2 text-xs text-[var(--sarema-gold-soft)]">
           <span>Open {pendingName} here? This replaces the phrase below.</span>
           <div className="flex items-center gap-2">
-            <button onClick={loadPendingPhrase} className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-2 py-1 font-medium">
+            <button onClick={loadPendingPhrase} className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-2 py-1 font-medium">
               Open
             </button>
             <button onClick={dismissPendingPhrase} className="rounded border border-[var(--sarema-border)] px-2 py-1">
@@ -415,7 +415,7 @@ export default function PaltaTaalPlayer() {
         <button
           onClick={() => fit()}
           disabled={!phrase.trim() || !taal}
-          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+          className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
         >
           <ListMusic size={14} /> Fit to Taal
         </button>
@@ -454,7 +454,7 @@ export default function PaltaTaalPlayer() {
                     type="button"
                     onClick={(e) => onItemClick(mi, ii, e)}
                     className={`text-xs font-semibold font-mono text-[var(--sarema-ivory)] rounded px-0.5 ${
-                      isSelected ? "bg-[var(--sarema-gold)] text-[#15130f]" : ""
+                      isSelected ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : ""
                     }`}
                   >
                     {noteLabel(it)}
@@ -536,7 +536,7 @@ export default function PaltaTaalPlayer() {
             </label>
             <button
               onClick={() => (playing ? stop() : play())}
-              className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[#15130f] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
+              className="flex items-center gap-2 rounded-full bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-4 py-2 text-sm font-medium hover:bg-[var(--sarema-gold-soft)]"
             >
               {playing ? <Pause size={14} /> : <Play size={14} />} {playing ? "Stop" : "Play"}
             </button>

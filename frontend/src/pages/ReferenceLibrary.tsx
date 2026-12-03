@@ -53,7 +53,7 @@ export default function ReferenceLibrary() {
         <button
           onClick={() => setTab("taals")}
           className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-            tab === "taals" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            tab === "taals" ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
           }`}
         >
           Taal profiles
@@ -61,7 +61,7 @@ export default function ReferenceLibrary() {
         <button
           onClick={() => setTab("forms")}
           className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-            tab === "forms" ? "bg-[var(--sarema-gold)] text-[#15130f]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+            tab === "forms" ? "bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)]" : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
           }`}
         >
           Forms (khayal, dhrupad, thumri, tappa…)

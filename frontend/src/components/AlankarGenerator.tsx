@@ -97,7 +97,7 @@ export default function AlankarGenerator() {
         <button
           onClick={generate}
           disabled={busy || !ragaName}
-          className="rounded bg-[var(--sarema-gold)] text-[#15130f] px-3 py-1.5 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
+          className="rounded bg-[var(--sarema-gold)] text-[var(--sarema-on-gold)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--sarema-gold-soft)] disabled:opacity-50"
         >
           {busy ? "Generating…" : "Generate pattern"}
         </button>
