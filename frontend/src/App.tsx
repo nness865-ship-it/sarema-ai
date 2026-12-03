@@ -1,28 +1,33 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { LogOut, Menu } from "lucide-react";
-import DashboardPage from "./pages/DashboardPage";
-import AnalyzeApp from "./pages/AnalyzeApp";
-import RiyazTools from "./pages/RiyazTools";
-import GuruPage from "./pages/GuruPage";
 import AuthPage from "./pages/AuthPage";
-import RagaLibraryPage from "./pages/RagaLibraryPage";
-import GlossaryPage from "./pages/GlossaryPage";
-import ReviewPage from "./pages/ReviewPage";
-import EarTrainingPage from "./pages/EarTrainingPage";
-import BandishMaker from "./pages/BandishMaker";
-import PerformancePrep from "./pages/PerformancePrep";
-import DailyPlanner from "./pages/DailyPlanner";
-import WeeklyReview from "./pages/WeeklyReview";
-import LessonsPage from "./pages/LessonsPage";
 import SaveFeedbackToast from "./components/SaveFeedbackToast";
-import MyLibrary from "./pages/MyLibrary";
-import ReferenceLibrary from "./pages/ReferenceLibrary";
-import SettingsPage from "./pages/SettingsPage";
 import AppSidebar, { PAGE_TITLES } from "./components/AppSidebar";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NavSearch from "./components/NavSearch";
 import { useAuth } from "./contexts/AuthContext";
 import type { View } from "./types/view";
+
+// Every page beyond the auth gate is lazy — each view's JS only downloads
+// once a learner actually opens it, instead of all ~15 pages (and their own
+// heavy imports, e.g. the audio/DSP-facing components) going into the one
+// bundle that loads before anyone sees a single page.
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const AnalyzeApp = lazy(() => import("./pages/AnalyzeApp"));
+const RiyazTools = lazy(() => import("./pages/RiyazTools"));
+const GuruPage = lazy(() => import("./pages/GuruPage"));
+const RagaLibraryPage = lazy(() => import("./pages/RagaLibraryPage"));
+const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
+const ReviewPage = lazy(() => import("./pages/ReviewPage"));
+const EarTrainingPage = lazy(() => import("./pages/EarTrainingPage"));
+const BandishMaker = lazy(() => import("./pages/BandishMaker"));
+const PerformancePrep = lazy(() => import("./pages/PerformancePrep"));
+const DailyPlanner = lazy(() => import("./pages/DailyPlanner"));
+const WeeklyReview = lazy(() => import("./pages/WeeklyReview"));
+const LessonsPage = lazy(() => import("./pages/LessonsPage"));
+const MyLibrary = lazy(() => import("./pages/MyLibrary"));
+const ReferenceLibrary = lazy(() => import("./pages/ReferenceLibrary"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
 const SIDEBAR_COLLAPSED_KEY = "sarema:sidebar_collapsed";
 
@@ -108,6 +113,7 @@ export default function App() {
 
         <main className="flex-1 min-w-0">
           <ErrorBoundary fullScreen={false} key={view}>
+          <Suspense fallback={<div className="min-h-[50vh]" />}>
           <div className="page-fade-in">
           {view === "landing" ? (
             <DashboardPage onNavigate={setView} />
@@ -143,6 +149,7 @@ export default function App() {
             <GuruPage />
           )}
           </div>
+          </Suspense>
           </ErrorBoundary>
         </main>
       </div>
