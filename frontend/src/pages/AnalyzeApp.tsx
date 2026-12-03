@@ -233,7 +233,7 @@ export default function AnalyzeApp() {
 
           <TonicPanel tonic={result.tonic} onCorrect={handleTonicCorrect} />
 
-          <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit overflow-x-auto">
+          <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit max-w-full overflow-x-auto">
             {RESULT_TABS.map((t) => (
               <button
                 key={t.id}

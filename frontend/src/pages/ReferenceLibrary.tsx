@@ -49,7 +49,7 @@ export default function ReferenceLibrary() {
         </p>
       </div>
 
-      <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit">
+      <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit max-w-full overflow-x-auto">
         <button
           onClick={() => setTab("taals")}
           className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${

@@ -33,7 +33,7 @@ export default function RiyazTools() {
         </p>
       </div>
 
-      <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit overflow-x-auto">
+      <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit max-w-full overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.id}
