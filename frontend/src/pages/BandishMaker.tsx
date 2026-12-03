@@ -42,8 +42,8 @@ function Section({
   onOpenInTaalPlayer: () => void;
 }) {
   return (
-    <div className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] p-3 mb-3">
-      <h4 className="text-sm text-[var(--sarema-ivory)] mb-2">{title}</h4>
+    <div className="rounded border border-[var(--sarema-border)] border-l-2 border-l-[var(--sarema-gold)]/50 bg-[var(--sarema-surface-2)] p-3 mb-3">
+      <h4 className="text-sm text-[var(--sarema-ivory)] font-medium mb-2">{title}</h4>
       <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Melodic line (sargam)</label>
       <textarea
         value={notation}
@@ -264,7 +264,8 @@ export default function BandishMaker() {
       </div>
 
       <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-4">
-        <div className="flex flex-wrap items-end gap-3 mb-4">
+        <p className="text-xs uppercase tracking-wide text-[var(--sarema-ivory-dim)]/80 font-medium mb-2.5">Setup</p>
+        <div className="flex flex-wrap items-end gap-3 mb-4 pb-4 border-b border-[var(--sarema-border)]">
           <div>
             <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Raga</label>
             <select value={ragaName} onChange={(e) => setRagaName(e.target.value)} className="rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-2 py-1.5 text-sm text-[var(--sarema-ivory)]">
@@ -302,6 +303,7 @@ export default function BandishMaker() {
           </div>
         </div>
 
+        <p className="text-xs uppercase tracking-wide text-[var(--sarema-ivory-dim)]/80 font-medium mb-2.5">Compose</p>
         <Section
           title="Sthayi"
           notation={sthayiNotation}
@@ -325,7 +327,10 @@ export default function BandishMaker() {
           onOpenInTaalPlayer={() => setPendingPhrase(antaraNotation, `${name || "Bandish"} — antara`)}
         />
 
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--sarema-border)]">
+        <p className="text-xs uppercase tracking-wide text-[var(--sarema-ivory-dim)]/80 font-medium pt-3 mb-2.5 border-t border-[var(--sarema-border)]">
+          Save &amp; export
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -344,6 +349,7 @@ export default function BandishMaker() {
           <button onClick={newBandish} className="rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">
             New
           </button>
+          <span className="w-px h-5 bg-[var(--sarema-border)] mx-0.5" aria-hidden="true" />
           <button onClick={exportBandish} className="flex items-center gap-1 rounded border border-[var(--sarema-border)] px-3 py-1.5 text-sm text-[var(--sarema-ivory)] hover:bg-[var(--sarema-border)]">
             <Download size={14} /> Export JSON
           </button>
@@ -373,6 +379,11 @@ export default function BandishMaker() {
 
       {saved.length > 0 && (
         <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-medium text-[var(--sarema-ivory)]">
+              Your bandishes <span className="text-[var(--sarema-ivory-dim)] font-normal">({saved.length})</span>
+            </h3>
+          </div>
           <div className="relative max-w-xs">
             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--sarema-ivory-dim)]" />
             <input
@@ -382,17 +393,26 @@ export default function BandishMaker() {
               className="w-full rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] pl-8 pr-2 py-1.5 text-sm text-[var(--sarema-ivory)]"
             />
           </div>
+          {(() => {
+            const filtered = saved.filter((b) => {
+              const q = libraryQuery.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                b.name.toLowerCase().includes(q) ||
+                b.raga.toLowerCase().includes(q) ||
+                (b.tags ?? []).some((t) => t.toLowerCase().includes(q))
+              );
+            });
+            if (filtered.length === 0) {
+              return (
+                <p className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] px-4 py-3 text-sm text-[var(--sarema-ivory-dim)]">
+                  No bandishes match "{libraryQuery}".
+                </p>
+              );
+            }
+            return (
           <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] divide-y divide-[var(--sarema-border)]">
-            {saved
-              .filter((b) => {
-                const q = libraryQuery.trim().toLowerCase();
-                if (!q) return true;
-                return (
-                  b.name.toLowerCase().includes(q) ||
-                  b.raga.toLowerCase().includes(q) ||
-                  (b.tags ?? []).some((t) => t.toLowerCase().includes(q))
-                );
-              })
+            {filtered
               .map((b) => (
                 <div key={b.id} className="px-4 py-2.5 text-sm text-[var(--sarema-ivory)]">
                   <div className="flex items-center gap-2">
@@ -445,6 +465,8 @@ export default function BandishMaker() {
                 </div>
               ))}
           </div>
+            );
+          })()}
         </div>
       )}
     </div>
