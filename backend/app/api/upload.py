@@ -19,7 +19,7 @@ logger = get_logger(__name__)
 async def upload_audio(file: UploadFile = File(...), user: User = Depends(get_current_user)) -> UploadResponse:
     contents = await file.read()
     try:
-        validate_upload(file.filename, len(contents))
+        validate_upload(file.filename, len(contents), contents[:16])
     except ValidationError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

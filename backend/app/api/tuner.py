@@ -21,6 +21,7 @@ from app.analysis.music_theory import nearest_swar, octave_label
 from app.audio.pitch_detection import hz_to_cents, track_pitch
 from app.audio.preprocessing import load_audio
 from app.utils.logging import get_logger
+from app.utils.validation import ValidationError, read_capped
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -28,6 +29,10 @@ logger = get_logger(__name__)
 # How many of the most recent voiced frames to average over, so the reading
 # tracks what's being sung/played right now rather than the start of the chunk.
 RECENT_VOICED_FRAMES = 8
+
+# A live tuner chunk is ~0.5s of audio — far under this, but it bounds how
+# much a single malicious POST can force the server to read into memory.
+MAX_CHUNK_BYTES = 10 * 1024 * 1024
 
 
 @router.post("/tuner/detect")
@@ -38,11 +43,16 @@ async def detect_pitch(
     if tonic_hz <= 0:
         raise HTTPException(status_code=400, detail="tonic_hz must be positive")
 
+    try:
+        contents = await read_capped(file, MAX_CHUNK_BYTES)
+    except ValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     suffix = os.path.splitext(file.filename or "")[1] or ".webm"
     fd, tmp_path = tempfile.mkstemp(suffix=suffix)
     try:
         with os.fdopen(fd, "wb") as tmp:
-            tmp.write(await file.read())
+            tmp.write(contents)
         audio = load_audio(tmp_path)
         pitch_track = track_pitch(audio.y, audio.sr)
     except Exception as exc:

@@ -25,9 +25,15 @@ from app.llm.local_agent import run_turn
 from app.llm.taal_builder_agent import TaalGenerationError, generate_taal_structure
 from app.llm.vision import describe_image
 from app.utils.logging import get_logger
+from app.utils.validation import ValidationError, read_capped
 
 router = APIRouter()
 logger = get_logger(__name__)
+
+# Ch.57: a Guru practice-attempt recording or reference image is short-lived
+# (never stored past the request), but still bounded against a hostile body.
+MAX_ATTEMPT_BYTES = 10 * 1024 * 1024
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 
 class ChatRequest(BaseModel):
@@ -139,11 +145,16 @@ async def evaluate_guru_attempt(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    try:
+        contents = await read_capped(file, MAX_ATTEMPT_BYTES)
+    except ValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     suffix = os.path.splitext(file.filename or "")[1] or ".webm"
     fd, tmp_path = tempfile.mkstemp(suffix=suffix)
     try:
         with os.fdopen(fd, "wb") as tmp:
-            tmp.write(await file.read())
+            tmp.write(contents)
         audio = load_audio(tmp_path)
         pitch_track = track_pitch(audio.y, audio.sr)
         transcription = transcribe_swars(pitch_track, tonic_hz)
@@ -194,11 +205,16 @@ async def guru_chat_image(
     session_id: str = Form(...),
     message: str = Form(""),
 ):
+    try:
+        contents = await read_capped(file, MAX_IMAGE_BYTES)
+    except ValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     suffix = os.path.splitext(file.filename or "")[1] or ".jpg"
     fd, tmp_path = tempfile.mkstemp(suffix=suffix)
     try:
         with os.fdopen(fd, "wb") as tmp:
-            tmp.write(await file.read())
+            tmp.write(contents)
         try:
             description = describe_image(tmp_path, message)
         except Exception as exc:
