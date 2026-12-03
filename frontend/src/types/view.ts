@@ -1,0 +1,17 @@
+export type View =
+  | "landing"
+  | "analyze"
+  | "riyaz"
+  | "guru"
+  | "ragas"
+  | "glossary"
+  | "review"
+  | "ear"
+  | "bandish"
+  | "prep"
+  | "plan"
+  | "weekly"
+  | "lessons"
+  | "reference"
+  | "library"
+  | "settings";
