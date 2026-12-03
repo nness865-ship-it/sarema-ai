@@ -16,6 +16,31 @@ router = APIRouter()
 logger = get_logger(__name__)
 
 
+@router.get("/account/jobs")
+def list_my_jobs(user: User = Depends(get_current_user)) -> dict:
+    """Recent analysis jobs for the signed-in account, newest first — used by
+    the dashboard to show real activity instead of placeholder stats."""
+    jobs = sorted(list_jobs_for_user(user.id), key=lambda j: j.created_at, reverse=True)
+
+    def top_raga(job) -> str | None:
+        candidates = (job.result or {}).get("raga_candidates") or []
+        return candidates[0]["raga"] if candidates else None
+
+    return {
+        "jobs": [
+            {
+                "job_id": j.job_id,
+                "filename": j.filename,
+                "status": j.status,
+                "created_at": j.created_at,
+                "raga": top_raga(j),
+            }
+            for j in jobs[:20]
+        ],
+        "total": len(jobs),
+    }
+
+
 @router.get("/account/export")
 def export_account(user: User = Depends(get_current_user)) -> dict:
     jobs = list_jobs_for_user(user.id)

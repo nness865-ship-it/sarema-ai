@@ -351,6 +351,19 @@ export interface AccountExport {
   note: string;
 }
 
+export interface RecentJob {
+  job_id: string;
+  filename: string;
+  status: string;
+  created_at: number;
+  raga: string | null;
+}
+
+export async function getMyJobs(): Promise<{ jobs: RecentJob[]; total: number }> {
+  const res = await fetch(`${API_BASE}/account/jobs`, { headers: authHeaders() });
+  return handle(res);
+}
+
 export async function getAccountExport(): Promise<AccountExport> {
   const res = await fetch(`${API_BASE}/account/export`, { headers: authHeaders() });
   return handle<AccountExport>(res);

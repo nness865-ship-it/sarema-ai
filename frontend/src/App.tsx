@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LogOut, Menu } from "lucide-react";
-import LandingPage from "./pages/LandingPage";
+import DashboardPage from "./pages/DashboardPage";
 import AnalyzeApp from "./pages/AnalyzeApp";
 import RiyazTools from "./pages/RiyazTools";
 import GuruPage from "./pages/GuruPage";
@@ -68,12 +68,6 @@ export default function App() {
     return <AuthPage />;
   }
 
-  if (view === "landing") {
-    return (
-      <LandingPage onAnalyze={() => setView("analyze")} onRiyaz={() => setView("riyaz")} onGuru={() => setView("guru")} />
-    );
-  }
-
   return (
     <div className="min-h-screen flex">
       <AppSidebar
@@ -110,7 +104,9 @@ export default function App() {
         </header>
 
         <main className="flex-1 min-w-0">
-          {view === "analyze" ? (
+          {view === "landing" ? (
+            <DashboardPage onNavigate={setView} />
+          ) : view === "analyze" ? (
             <AnalyzeApp />
           ) : view === "riyaz" ? (
             <RiyazTools />
