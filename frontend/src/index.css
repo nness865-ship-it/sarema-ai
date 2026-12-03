@@ -161,6 +161,32 @@ h1, h2, .font-display {
   border-radius: 2px;
 }
 
+/* Phase 10: a small, purposeful transition on page navigation — content
+   eases in rather than popping in place. Respects prefers-reduced-motion
+   via the global override below, same as every other animation here. */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-fade-in {
+  animation: page-fade-in 0.18s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
 /* Ch.58: a learner can ask the OS for less motion; honor that everywhere
    instead of only in hand-picked spots, since any component could add an
    animation later. Keeps transitions functional (color/opacity still

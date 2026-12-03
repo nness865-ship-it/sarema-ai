@@ -106,6 +106,7 @@ export default function App() {
 
         <main className="flex-1 min-w-0">
           <ErrorBoundary fullScreen={false} key={view}>
+          <div className="page-fade-in">
           {view === "landing" ? (
             <DashboardPage onNavigate={setView} />
           ) : view === "analyze" ? (
@@ -139,6 +140,7 @@ export default function App() {
           ) : (
             <GuruPage />
           )}
+          </div>
           </ErrorBoundary>
         </main>
       </div>

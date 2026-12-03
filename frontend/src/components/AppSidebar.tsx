@@ -155,8 +155,8 @@ export default function AppSidebar({ view, setView, collapsed, onToggleCollapsed
       {/* Mobile: off-canvas drawer */}
       {mobileOpen && (
         <div className="md:hidden fixed inset-0 z-40 flex">
-          <div className="absolute inset-0 bg-black/60" onClick={onCloseMobile} />
-          <aside className="relative z-10 flex flex-col w-64 max-w-[80vw] h-full bg-[var(--sarema-surface)] border-r border-[var(--sarema-border)]">
+          <div className="absolute inset-0 bg-black/60 animate-[fade-in_0.15s_ease-out]" onClick={onCloseMobile} />
+          <aside className="relative z-10 flex flex-col w-64 max-w-[80vw] h-full bg-[var(--sarema-surface)] border-r border-[var(--sarema-border)] animate-[drawer-in_0.18s_ease-out]">
             <button onClick={onCloseMobile} className="absolute top-3 right-3 text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]" title="Close menu">
               <X size={18} />
             </button>
