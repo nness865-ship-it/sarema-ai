@@ -135,9 +135,38 @@ export async function getTaalGrid(jobId: string, taalName: string, samTime: numb
   return handle<MatraGrid>(res);
 }
 
+let taalsCache: TaalDef[] | null = null;
+const TAALS_CACHE_KEY = "sarema:taals_cache";
+
+/** Ch.64: the taal library is static reference data every core practice
+ * tool (metronome, taal library, bandish maker, ...) needs on load — cache
+ * it in memory and localStorage after the first successful fetch so those
+ * tools work with no network once a learner has opened the app at least
+ * once, instead of re-fetching (and re-failing offline) every time. */
 export async function getTaals(): Promise<TaalDef[]> {
-  const res = await fetch(`${API_BASE}/taals`);
-  return handle<TaalDef[]>(res);
+  if (taalsCache) return taalsCache;
+  try {
+    const res = await fetch(`${API_BASE}/taals`);
+    const data = await handle<TaalDef[]>(res);
+    taalsCache = data;
+    try {
+      localStorage.setItem(TAALS_CACHE_KEY, JSON.stringify(data));
+    } catch {
+      // best-effort cache only
+    }
+    return data;
+  } catch (err) {
+    try {
+      const cached = localStorage.getItem(TAALS_CACHE_KEY);
+      if (cached) {
+        taalsCache = JSON.parse(cached);
+        return taalsCache!;
+      }
+    } catch {
+      // fall through to rethrow below
+    }
+    throw err;
+  }
 }
 
 export async function correctRaga(jobId: string, ragaName: string, note?: string): Promise<void> {
