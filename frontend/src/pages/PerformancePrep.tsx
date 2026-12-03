@@ -23,16 +23,21 @@ export default function PerformancePrep() {
   const [tempo, setTempo] = useState(60);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [takeDrafts, setTakeDrafts] = useState<Record<string, string>>({});
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    getRagaLibrary().then((list) => {
-      setRagas(list);
-      setRagaName(list[0]?.name ?? "");
-    });
-    getTaals().then((list) => {
-      setTaals(list);
-      setTaalName((list.find((t) => t.name === "Teentaal") ?? list[0])?.name ?? "");
-    });
+    getRagaLibrary()
+      .then((list) => {
+        setRagas(list);
+        setRagaName(list[0]?.name ?? "");
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load ragas or taals."));
+    getTaals()
+      .then((list) => {
+        setTaals(list);
+        setTaalName((list.find((t) => t.name === "Teentaal") ?? list[0])?.name ?? "");
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load ragas or taals."));
   }, []);
 
   const addItem = () => {
@@ -77,6 +82,12 @@ export default function PerformancePrep() {
           one take against another; that judgment stays yours.
         </p>
       </div>
+
+      {loadError && (
+        <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-4 text-sm text-[var(--sarema-danger)]">
+          {loadError}
+        </div>
+      )}
 
       <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-4">
         <h3 className="text-sm text-[var(--sarema-ivory)] mb-3">Add a piece</h3>

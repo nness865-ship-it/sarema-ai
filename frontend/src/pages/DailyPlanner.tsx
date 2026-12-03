@@ -26,12 +26,15 @@ export default function DailyPlanner() {
   const [manualTitle, setManualTitle] = useState("");
   const [manualMinutes, setManualMinutes] = useState(10);
   const [manualNote, setManualNote] = useState("");
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    getRagaLibrary().then((list) => {
-      setRagas(list);
-      setRagaName((prev) => prev || list[0]?.name || "");
-    });
+    getRagaLibrary()
+      .then((list) => {
+        setRagas(list);
+        setRagaName((prev) => prev || list[0]?.name || "");
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load the raga library."));
   }, []);
 
   const persist = (next: DailyPlan) => {
@@ -115,6 +118,12 @@ export default function DailyPlanner() {
           manual plan with no automation at all.
         </p>
       </div>
+
+      {loadError && (
+        <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-4 text-sm text-[var(--sarema-danger)]">
+          {loadError}
+        </div>
+      )}
 
       {!plan && (
         <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-5 space-y-4">

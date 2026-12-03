@@ -108,17 +108,22 @@ export default function BandishMaker() {
   const [saveStatus, setSaveStatus] = useState<{ kind: "ok" | "error"; message: string } | null>(null);
   const [libraryQuery, setLibraryQuery] = useState("");
   const [historyOpenFor, setHistoryOpenFor] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    getRagaLibrary().then((list) => {
-      setRagas(list);
-      setRagaName(list[0]?.name ?? "");
-    });
-    getTaals().then((list) => {
-      setTaals(list);
-      const teentaal = list.find((t) => t.name === "Teentaal");
-      setTaalName((teentaal ?? list[0])?.name ?? "");
-    });
+    getRagaLibrary()
+      .then((list) => {
+        setRagas(list);
+        setRagaName(list[0]?.name ?? "");
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load ragas or taals."));
+    getTaals()
+      .then((list) => {
+        setTaals(list);
+        const teentaal = list.find((t) => t.name === "Teentaal");
+        setTaalName((teentaal ?? list[0])?.name ?? "");
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load ragas or taals."));
   }, []);
 
   useEffect(() => {
@@ -262,6 +267,12 @@ export default function BandishMaker() {
           Everything here is yours — save, duplicate, version, or export it as a file.
         </p>
       </div>
+
+      {loadError && (
+        <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-4 text-sm text-[var(--sarema-danger)]">
+          {loadError}
+        </div>
+      )}
 
       <div className="rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-surface)] p-4">
         <p className="text-xs uppercase tracking-wide text-[var(--sarema-ivory-dim)]/80 font-medium mb-2.5">Setup</p>
