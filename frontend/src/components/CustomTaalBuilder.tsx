@@ -66,6 +66,7 @@ export default function CustomTaalBuilder() {
 
   const [saved, setSaved] = useState<CustomTaal[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const [bpm, setBpm] = useState(80);
   const [pitchSemitones, setPitchSemitones] = useState(0);
@@ -217,6 +218,7 @@ export default function CustomTaalBuilder() {
   const newTaal = () => {
     stop();
     setActiveId(null);
+    setConfirmingDelete(false);
     setTaalName("My Taal");
     setMatras(makeEmptyMatras(8));
   };
@@ -235,18 +237,18 @@ export default function CustomTaalBuilder() {
     if (!found) return;
     stop();
     setActiveId(found.id);
+    setConfirmingDelete(false);
     setTaalName(found.name);
     setMatras(found.matras);
   };
 
   const deleteTaal = () => {
     if (!activeId) return;
-    const current = saved.find((t) => t.id === activeId);
-    if (current && !window.confirm(`Delete "${current.name}"? This can't be undone.`)) return;
     const next = saved.filter((t) => t.id !== activeId);
     setSaved(next);
     saveCustomTaals(next);
     setActiveId(null);
+    setConfirmingDelete(false);
   };
 
   const stop = () => {
@@ -412,14 +414,31 @@ export default function CustomTaalBuilder() {
         >
           <Save size={13} /> Save
         </button>
-        {activeId && (
+        {activeId && !confirmingDelete && (
           <button
-            onClick={deleteTaal}
+            onClick={() => setConfirmingDelete(true)}
             title="Delete this saved taal"
             className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded border border-[var(--sarema-danger)]/40 text-[var(--sarema-danger)] hover:bg-[var(--sarema-danger)]/10"
           >
             <Trash2 size={13} /> Delete
           </button>
+        )}
+        {activeId && confirmingDelete && (
+          <span className="flex items-center gap-1.5 text-xs text-[var(--sarema-danger)]">
+            Delete this taal?
+            <button
+              onClick={deleteTaal}
+              className="rounded border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 px-2 py-1 font-medium hover:bg-[var(--sarema-danger)]/20"
+            >
+              Yes, delete
+            </button>
+            <button
+              onClick={() => setConfirmingDelete(false)}
+              className="rounded border border-[var(--sarema-border)] px-2 py-1 text-[var(--sarema-ivory-dim)]"
+            >
+              Cancel
+            </button>
+          </span>
         )}
         <button
           onClick={() => {
