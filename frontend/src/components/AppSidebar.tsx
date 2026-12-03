@@ -26,6 +26,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { useEffect } from "react";
 import type { View } from "../types/view";
 
 interface NavItem {
@@ -86,6 +87,15 @@ interface Props {
 }
 
 export default function AppSidebar({ view, setView, collapsed, onToggleCollapsed, mobileOpen, onCloseMobile }: Props) {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseMobile();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen, onCloseMobile]);
+
   const body = (
     <>
       <div className={`flex items-center gap-2.5 px-4 py-4 shrink-0 ${collapsed ? "justify-center px-2" : ""}`}>
