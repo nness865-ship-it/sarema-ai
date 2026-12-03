@@ -208,6 +208,11 @@ export function swapItem(item: PlanItem, comfort: Comfort): PlanItem {
   else if (item.title === "Technical focus") pool = TECHNICAL_BY_COMFORT[comfort];
   if (!pool || pool.length < 2) return item;
   const nextVariant = (item.variant + 1) % pool.length;
-  const base = item.reason.replace(/^[^(]*/, "").trim(); // keep the "(about N of M min)" suffix
-  return { ...item, variant: nextVariant, reason: `${pool[nextVariant]} ${base}` };
+  // Some variant texts (e.g. the first listening suggestion) have their own
+  // parenthetical aside, so grabbing from the first "(" would truncate the
+  // new text instead of just keeping the trailing "(about N of your M min
+  // today)" suffix reasonFor() appends — anchor on that suffix by shape instead.
+  const suffixMatch = item.reason.match(/\(about \d+ of your \d+ min today\)$/);
+  const reason = suffixMatch ? `${pool[nextVariant]} ${suffixMatch[0]}` : pool[nextVariant];
+  return { ...item, variant: nextVariant, reason };
 }
