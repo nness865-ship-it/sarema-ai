@@ -7,19 +7,25 @@ export default function GuruMemoryPanel({ sessionId, onClose }: { sessionId: str
   const [snapshot, setSnapshot] = useState<GuruMemorySnapshot | null>(null);
   const [goalsDraft, setGoalsDraft] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getGuruMemory(sessionId).then((s) => {
-      setSnapshot(s);
-      setGoalsDraft(s.goals);
-    });
+    getGuruMemory(sessionId)
+      .then((s) => {
+        setSnapshot(s);
+        setGoalsDraft(s.goals);
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load your memory settings."));
   }, [sessionId]);
 
   const toggleMemory = async (enabled: boolean) => {
     setSaving(true);
+    setError(null);
     try {
       const s = await setGuruMemorySettings(sessionId, enabled);
       setSnapshot(s);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save that setting.");
     } finally {
       setSaving(false);
     }
@@ -27,9 +33,12 @@ export default function GuruMemoryPanel({ sessionId, onClose }: { sessionId: str
 
   const saveGoals = async () => {
     setSaving(true);
+    setError(null);
     try {
       const s = await setGuruMemorySettings(sessionId, undefined, goalsDraft);
       setSnapshot(s);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save your goals.");
     } finally {
       setSaving(false);
     }
@@ -37,10 +46,13 @@ export default function GuruMemoryPanel({ sessionId, onClose }: { sessionId: str
 
   const handleClear = async () => {
     setSaving(true);
+    setError(null);
     try {
       const s = await clearGuruMemory(sessionId);
       setSnapshot(s);
       setGoalsDraft("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't delete your goals and practice scores.");
     } finally {
       setSaving(false);
     }
@@ -57,7 +69,21 @@ export default function GuruMemoryPanel({ sessionId, onClose }: { sessionId: str
     URL.revokeObjectURL(url);
   };
 
-  if (!snapshot) return null;
+  if (!snapshot) {
+    return (
+      <div className="mx-5 mb-3 rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-bg)]/40 p-4 space-y-2 shrink-0">
+        <div className="flex items-center justify-between">
+          <h4 className="flex items-center gap-2 text-xs font-medium text-[var(--sarema-ivory)]">
+            <Database size={13} className="text-[var(--sarema-gold)]" /> Guru memory
+          </h4>
+          <button onClick={onClose} title="Close" className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]">
+            <X size={14} />
+          </button>
+        </div>
+        <p className="text-[11px] text-[var(--sarema-danger)]">{error ?? "Loading…"}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-5 mb-3 rounded-lg border border-[var(--sarema-border)] bg-[var(--sarema-bg)]/40 p-4 space-y-3 shrink-0">
@@ -69,6 +95,8 @@ export default function GuruMemoryPanel({ sessionId, onClose }: { sessionId: str
           <X size={14} />
         </button>
       </div>
+
+      {error && <p className="text-[11px] text-[var(--sarema-danger)]">{error}</p>}
 
       <p className="text-[11px] text-[var(--sarema-ivory-dim)]/80 leading-relaxed">
         Your chat history is always kept so conversations can continue after you reload. This toggle controls

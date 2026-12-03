@@ -77,11 +77,13 @@ export default function PaltaTaalPlayer() {
   const playTimeoutsRef = useRef<number[]>([]);
 
   useEffect(() => {
-    getTaals().then((list) => {
-      setTaals(list);
-      const teentaal = list.find((t) => t.name === "Teentaal");
-      setTaalName((teentaal ?? list[0])?.name ?? "");
-    });
+    getTaals()
+      .then((list) => {
+        setTaals(list);
+        const teentaal = list.find((t) => t.name === "Teentaal");
+        setTaalName((teentaal ?? list[0])?.name ?? "");
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load taals."));
   }, []);
 
   useEffect(() => {

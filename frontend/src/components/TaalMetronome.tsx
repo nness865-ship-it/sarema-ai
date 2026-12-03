@@ -24,6 +24,7 @@ export default function TaalMetronome() {
   const [volume, setVolume] = useState(0.8);
   const [playing, setPlaying] = useState(false);
   const [currentMatra, setCurrentMatra] = useState(0);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const schedulerRef = useRef<number | null>(null);
   const masterGainRef = useRef<GainNode | null>(null);
@@ -39,10 +40,12 @@ export default function TaalMetronome() {
   }, [volume]);
 
   useEffect(() => {
-    getTaals().then((list) => {
-      setTaals(list);
-      if (list.length > 0) setTaalName(list[0].name);
-    });
+    getTaals()
+      .then((list) => {
+        setTaals(list);
+        if (list.length > 0) setTaalName(list[0].name);
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load taals."));
   }, []);
 
   const taal = taals.find((t) => t.name === taalName) ?? null;
@@ -119,6 +122,11 @@ Real tabla stroke recordings, brightened a touch for a more open, present sound.
         and Jhaptaal play their actual verified theka (bol-by-bol); other taals here don't have a verified theka yet,
         so they fall back to generic sam/taali/khali/matra accent clicks instead of guessing the bol sequence.
       </p>
+      {loadError && (
+        <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-3 mb-3 text-xs text-[var(--sarema-danger)]">
+          {loadError}
+        </div>
+      )}
       {theka && (
         <>
           <p className="text-xs text-[var(--sarema-gold-soft)]/80 mb-2">

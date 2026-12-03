@@ -46,11 +46,13 @@ export default function BandishResetter() {
   const stopRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    getTaals().then((list) => {
-      setTaals(list);
-      const rupak = list.find((t) => t.name === "Rupak");
-      setTargetTaal((rupak ?? list[0])?.name ?? "");
-    });
+    getTaals()
+      .then((list) => {
+        setTaals(list);
+        const rupak = list.find((t) => t.name === "Rupak");
+        setTargetTaal((rupak ?? list[0])?.name ?? "");
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load taals."));
   }, []);
 
   useEffect(() => {

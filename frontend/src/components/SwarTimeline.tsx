@@ -37,6 +37,7 @@ export default function SwarTimeline({ events, duration, onSeek, jobId }: Props)
   const [corrections, setCorrections] = useState<Record<number, string>>({});
   const [draftShort, setDraftShort] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     setSelected(null);
@@ -68,10 +69,13 @@ export default function SwarTimeline({ events, duration, onSeek, jobId }: Props)
   const save = async () => {
     if (selected === null || !jobId || !draftShort) return;
     setSaving(true);
+    setSaveError(null);
     try {
       await correctSwar(jobId, selected, draftShort);
       setCorrections((c) => ({ ...c, [selected]: draftShort }));
       setSelected(null);
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : "Couldn't save this correction.");
     } finally {
       setSaving(false);
     }
@@ -143,6 +147,7 @@ export default function SwarTimeline({ events, duration, onSeek, jobId }: Props)
               Close
             </button>
           </div>
+          {saveError && <p className="text-[var(--sarema-danger)] mt-2">{saveError}</p>}
           <p className="text-[var(--sarema-ivory-dim)]/70 mt-2">
             This corrects your own saved record of this take, not the detector itself — it won't change future
             analyses.

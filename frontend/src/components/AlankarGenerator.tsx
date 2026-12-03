@@ -25,10 +25,12 @@ export default function AlankarGenerator() {
   const [saved, setSaved] = useState<SavedAlankar[]>(() => loadAlankars());
 
   useEffect(() => {
-    getGuruRagas().then((list) => {
-      setRagas(list);
-      setRagaName(list[0]?.name ?? "");
-    });
+    getGuruRagas()
+      .then((list) => {
+        setRagas(list);
+        setRagaName(list[0]?.name ?? "");
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load the raga list."));
   }, []);
 
   const generate = async () => {

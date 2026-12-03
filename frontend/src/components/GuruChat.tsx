@@ -49,6 +49,7 @@ export default function GuruChat() {
   const [sending, setSending] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [loadedHistory, setLoadedHistory] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   const [exercise, setExercise] = useState<RagaPhrase | null>(null);
   const [note, setNote] = useState("C");
@@ -83,8 +84,9 @@ export default function GuruChat() {
   useEffect(() => {
     getGuruChatHistory(sessionId)
       .then(setMessages)
+      .catch((e) => setHistoryError(e instanceof Error ? e.message : "Couldn't load your chat history."))
       .finally(() => setLoadedHistory(true));
-    getGuruProgress(sessionId).then(setProgress);
+    getGuruProgress(sessionId).then(setProgress).catch(() => {});
   }, [sessionId]);
 
   useEffect(() => {
@@ -239,7 +241,7 @@ export default function GuruChat() {
           const result = await evaluateGuruAttempt(blob, tonicHz, exercise.raga, exercise.phrase_type, sessionId);
           setLastResult(result);
           setRecorderState("idle");
-          getGuruProgress(sessionId).then(setProgress);
+          getGuruProgress(sessionId).then(setProgress).catch(() => {});
 
           const pct = Math.round(result.score * 100);
           const summary =
@@ -351,7 +353,10 @@ export default function GuruChat() {
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
         {!loadedHistory && <p className="text-xs text-[var(--sarema-ivory-dim)]/60">Loading…</p>}
-        {loadedHistory && messages.length === 0 && (
+        {loadedHistory && historyError && messages.length === 0 && (
+          <p className="text-xs text-[var(--sarema-danger)]">{historyError} (Showing this as a fresh conversation, but your earlier messages may still exist — try reloading.)</p>
+        )}
+        {loadedHistory && !historyError && messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center text-center gap-4 py-10">
             <GraduationCap size={32} className="text-[var(--sarema-gold)]/50" />
             <p className="text-sm text-[var(--sarema-ivory-dim)] max-w-sm">

@@ -48,24 +48,30 @@ export default function TakeComparison({ events }: { events: SwarEvent[] }) {
   const [phraseType, setPhraseType] = useState<PhraseType>("pakad");
   const [steps, setSteps] = useState<AlignStep[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open && ragas.length === 0) {
-      getRagaLibrary().then((list) => {
-        setRagas(list);
-        setRagaName(list[0]?.name ?? "");
-      });
+      getRagaLibrary()
+        .then((list) => {
+          setRagas(list);
+          setRagaName(list[0]?.name ?? "");
+        })
+        .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load the raga list."));
     }
   }, [open, ragas.length]);
 
   const run = async () => {
     setLoading(true);
     setSteps(null);
+    setError(null);
     try {
       const phrase = await getRagaLibraryPhrase(ragaName, phraseType);
       const reference = phrase.notes.map((n) => n.short);
       const yours = compress(events);
       setSteps(alignSequences(yours, reference));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't run the comparison.");
     } finally {
       setLoading(false);
     }
@@ -112,6 +118,8 @@ export default function TakeComparison({ events }: { events: SwarEvent[] }) {
           Close
         </button>
       </div>
+
+      {error && <p className="text-sm text-[var(--sarema-danger)] mb-3">{error}</p>}
 
       {steps && (
         <div className="space-y-3">

@@ -14,11 +14,13 @@ export default function LyricAssistant({ ragaName, onInsert }: { ragaName?: stri
 
   useEffect(() => {
     if (open && !options) {
-      getLyricOptions().then((o) => {
-        setOptions(o);
-        setLanguage(o.languages[0] ?? "");
-        setTheme(o.themes[0] ?? "");
-      });
+      getLyricOptions()
+        .then((o) => {
+          setOptions(o);
+          setLanguage(o.languages[0] ?? "");
+          setTheme(o.themes[0] ?? "");
+        })
+        .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load lyric options."));
     }
   }, [open, options]);
 

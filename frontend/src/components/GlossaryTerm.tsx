@@ -11,16 +11,20 @@ import type { GlossaryTermEntry } from "../types/analysis";
  */
 export default function GlossaryTerm({ term, children }: { term: string; children: React.ReactNode }) {
   const [entry, setEntry] = useState<GlossaryTermEntry | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!open || entry) return;
-    getGlossary().then((list) => {
-      const found = list.find((g) => g.term.toLowerCase() === term.toLowerCase());
-      if (found) setEntry(found);
-    });
-  }, [open, entry, term]);
+    if (!open || entry || loadError) return;
+    getGlossary()
+      .then((list) => {
+        const found = list.find((g) => g.term.toLowerCase() === term.toLowerCase());
+        if (found) setEntry(found);
+        else setLoadError("Couldn't find this term.");
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load this term."));
+  }, [open, entry, loadError, term]);
 
   useEffect(() => {
     if (!open) return;
@@ -46,6 +50,8 @@ export default function GlossaryTerm({ term, children }: { term: string; childre
               <span className="block text-sm text-[var(--sarema-ivory)] font-medium mb-1">{entry.term}</span>
               <span className="block">{entry.short}</span>
             </>
+          ) : loadError ? (
+            <span className="text-[var(--sarema-danger)]">{loadError}</span>
           ) : (
             <span>Loading…</span>
           )}

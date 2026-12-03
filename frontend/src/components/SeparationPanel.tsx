@@ -11,25 +11,38 @@ interface Props {
 
 export default function SeparationPanel({ jobId, activeSource, onSourceChange }: Props) {
   const [status, setStatus] = useState<SeparationStatus | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const pollRef = useRef<number | null>(null);
 
   useEffect(() => {
-    getSeparationStatus(jobId).then(setStatus);
+    getSeparationStatus(jobId)
+      .then(setStatus)
+      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't check separation status."));
     return () => {
       if (pollRef.current) window.clearInterval(pollRef.current);
     };
   }, [jobId]);
 
   const trigger = async () => {
-    const s = await startSeparation(jobId);
-    setStatus(s);
-    pollRef.current = window.setInterval(async () => {
-      const latest = await getSeparationStatus(jobId);
-      setStatus(latest);
-      if (latest.separation_status !== "processing") {
-        if (pollRef.current) window.clearInterval(pollRef.current);
-      }
-    }, 2000);
+    setError(null);
+    try {
+      const s = await startSeparation(jobId);
+      setStatus(s);
+      pollRef.current = window.setInterval(async () => {
+        try {
+          const latest = await getSeparationStatus(jobId);
+          setStatus(latest);
+          if (latest.separation_status !== "processing") {
+            if (pollRef.current) window.clearInterval(pollRef.current);
+          }
+        } catch (e) {
+          if (pollRef.current) window.clearInterval(pollRef.current);
+          setError(e instanceof Error ? e.message : "Lost track of separation progress.");
+        }
+      }, 2000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't start separation.");
+    }
   };
 
   return (
@@ -55,6 +68,7 @@ export default function SeparationPanel({ jobId, activeSource, onSourceChange }:
           <span className="text-sm text-[var(--sarema-danger)]">Separation failed: {status.separation_error}</span>
         )}
       </div>
+      {error && <p className="text-sm text-[var(--sarema-danger)] mt-2">{error}</p>}
 
       {status?.separation_status === "completed" && (
         <div className="mt-3 flex items-center gap-2">
