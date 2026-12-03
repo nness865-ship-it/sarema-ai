@@ -65,7 +65,7 @@ export default function GuruMemoryPanel({ sessionId, onClose }: { sessionId: str
         <h4 className="flex items-center gap-2 text-xs font-medium text-[var(--sarema-ivory)]">
           <Database size={13} className="text-[var(--sarema-gold)]" /> Guru memory
         </h4>
-        <button onClick={onClose} className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]">
+        <button onClick={onClose} title="Close" className="text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-gold)]">
           <X size={14} />
         </button>
       </div>
