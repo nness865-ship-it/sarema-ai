@@ -8,6 +8,8 @@
  * just a due date per item, and the learner can pause or remove any item,
  * or clear the whole thing, at will.
  */
+import { reportSaveFailure } from "./saveFeedback";
+
 export type ItemType = "pakad" | "theka" | "glossary";
 
 export interface SrsItem {
@@ -38,8 +40,8 @@ export function loadSrsItems(): SrsItem[] {
 function persist(items: SrsItem[]): SrsItem[] {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
-  } catch {
-    // best-effort only
+  } catch (err) {
+    reportSaveFailure(err instanceof Error ? err.message : "Couldn't save — your browser's local storage may be full.");
   }
   return items;
 }

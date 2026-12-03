@@ -2,6 +2,7 @@
  * rules from what the learner tells it (available time, comfort level,
  * raga they're working on) — no LLM, so there's nothing here to
  * hallucinate. Kept on this device only, like the other riyaz-tool stores. */
+import { reportSaveFailure } from "./saveFeedback";
 
 export type Comfort = "rusty" | "ok" | "confident";
 
@@ -51,8 +52,8 @@ export function loadTodayPlan(): DailyPlan | null {
 export function savePlan(plan: DailyPlan): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
-  } catch {
-    // ignore
+  } catch (err) {
+    reportSaveFailure(err instanceof Error ? err.message : "Couldn't save — your browser's local storage may be full.");
   }
   recordDayToHistory(plan);
 }

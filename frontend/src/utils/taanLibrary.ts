@@ -1,4 +1,5 @@
 import { createNamedTextStore, type NamedText } from "./namedTextStore";
+import { reportSaveFailure } from "./saveFeedback";
 
 /** Named, saved generated taans from the taan builder — its own collection,
  * separate from general saved phrases. */
@@ -33,8 +34,8 @@ export function setTaanMark(id: string, comfort: Comfort): Record<string, Comfor
   const marks = { ...loadTaanMarks(), [id]: comfort };
   try {
     localStorage.setItem(MARKS_KEY, JSON.stringify(marks));
-  } catch {
-    // best-effort only
+  } catch (err) {
+    reportSaveFailure(err instanceof Error ? err.message : "Couldn't save — your browser's local storage may be full.");
   }
   return marks;
 }

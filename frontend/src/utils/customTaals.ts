@@ -1,3 +1,4 @@
+import { reportSaveFailure } from "./saveFeedback";
 import type { BolName } from "./tablaBols";
 
 export type SlotRole = "sam" | "taali" | "khali" | "none";
@@ -75,8 +76,8 @@ export function loadCustomTaals(): CustomTaal[] {
 export function saveCustomTaals(taals: CustomTaal[]): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(taals));
-  } catch {
-    // best-effort only (private browsing, storage disabled, etc.)
+  } catch (err) {
+    reportSaveFailure(err instanceof Error ? err.message : "Couldn't save — your browser's local storage may be full.");
   }
 }
 
