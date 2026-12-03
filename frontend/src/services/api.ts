@@ -256,11 +256,12 @@ export async function resetGuruChat(sessionId: string): Promise<void> {
 }
 
 export async function linkRecordingToGuru(sessionId: string, jobId: string): Promise<void> {
-  await fetch(`${API_BASE}/guru/link_recording`, {
+  const res = await fetch(`${API_BASE}/guru/link_recording`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ session_id: sessionId, job_id: jobId }),
   });
+  await handle<{ status: string }>(res);
 }
 
 export async function getGuruProgress(sessionId: string): Promise<GuruProgressEntry[]> {

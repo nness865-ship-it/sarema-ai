@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from app.database.repository import AnalysisJob
 
 
-def require_own_job(job: Optional[AnalysisJob], user_id: int) -> AnalysisJob:
+def require_own_job(job: Optional[AnalysisJob], user_id: Optional[int]) -> AnalysisJob:
     if job is None or (job.user_id is not None and job.user_id != user_id):
         raise HTTPException(status_code=404, detail="Unknown job_id")
     return job

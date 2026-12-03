@@ -11,7 +11,7 @@ import tempfile
 from dataclasses import asdict
 from typing import Optional
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from app.analysis.phrase_evaluation import evaluate_attempt
@@ -20,11 +20,15 @@ from app.audio.pitch_detection import track_pitch
 from app.audio.preprocessing import load_audio
 from app.analysis.swar_transcription import transcribe_swars
 from app.database import guru_store
+from app.database.repository import get_job
+from app.database.users import User
 from app.llm.bandish_resetter_agent import BandishResetError, reimagine_bandish
 from app.llm.local_agent import run_turn
 from app.llm.taal_builder_agent import TaalGenerationError, generate_taal_structure
 from app.llm.vision import describe_image
+from app.utils.auth import get_optional_user
 from app.utils.logging import get_logger
+from app.utils.ownership import require_own_job
 from app.utils.validation import ValidationError, read_capped
 
 router = APIRouter()
@@ -277,10 +281,19 @@ def guru_progress(session_id: str):
 
 
 @router.post("/guru/link_recording")
-def guru_link_recording(req: LinkRecordingRequest):
+def guru_link_recording(req: LinkRecordingRequest, user: Optional[User] = Depends(get_optional_user)):
     """Ch.44: the learner's own explicit action (a button on the Analyze
     page) - the Guru never reaches into a recording the learner hasn't
-    pointed it at."""
+    pointed it at.
+
+    This session_id is client-generated and never authenticated, so
+    without an ownership check here, anyone who obtained a job_id (it
+    appears in URLs, even though it's a UUID) could link someone else's
+    recording into their own Guru chat and simply ask the Guru to describe
+    it - get_recording_observations hands over real analysis numbers for
+    whatever job is linked. require_own_job gives the same 404-on-mismatch
+    protection every other job_id-bearing endpoint already has."""
+    require_own_job(get_job(req.job_id), user.id if user else None)
     guru_store.set_linked_job(req.session_id, req.job_id)
     return {"status": "linked"}
 

@@ -140,7 +140,9 @@ export default function AnalyzeApp() {
 
   const discussWithGuru = useCallback(() => {
     if (!jobId) return;
-    linkRecordingToGuru(getGuruSessionId(), jobId);
+    linkRecordingToGuru(getGuruSessionId(), jobId).catch((e) => {
+      console.error("Couldn't link this recording to the Guru chat:", e);
+    });
     window.dispatchEvent(new CustomEvent("sarema:navigate", { detail: { view: "guru" } }));
   }, [jobId]);
 
