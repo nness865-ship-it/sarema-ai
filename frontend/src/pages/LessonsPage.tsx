@@ -38,14 +38,17 @@ export default function LessonsPage() {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const playTimeoutsRef = useRef<number[]>([]);
   const [playingIdx, setPlayingIdx] = useState(-1);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    getLessons().then((list) => {
-      setSummaries(list);
-      const resumeId = localStorage.getItem(CURRENT_LESSON_KEY);
-      const initial = resumeId && list.some((l) => l.id === resumeId) ? resumeId : list[0]?.id;
-      if (initial) openLesson(initial);
-    });
+    getLessons()
+      .then((list) => {
+        setSummaries(list);
+        const resumeId = localStorage.getItem(CURRENT_LESSON_KEY);
+        const initial = resumeId && list.some((l) => l.id === resumeId) ? resumeId : list[0]?.id;
+        if (initial) openLesson(initial);
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load the lessons."));
     return () => playTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -116,7 +119,13 @@ export default function LessonsPage() {
   }, [lesson?.id, lesson?.raga_name, lesson?.phrase_type]);
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-8 grid md:grid-cols-[220px_1fr] gap-6">
+    <div className="max-w-5xl mx-auto px-6 py-8 space-y-5">
+      {loadError && (
+        <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-4 text-sm text-[var(--sarema-danger)]">
+          {loadError}
+        </div>
+      )}
+      <div className="grid md:grid-cols-[220px_1fr] gap-6">
       <aside className="space-y-1">
         <p className="text-xs text-[var(--sarema-ivory-dim)] mb-2">
           A suggested order, but every lesson is open to jump to directly — browse freely.
@@ -226,6 +235,7 @@ export default function LessonsPage() {
           <FlagErrorButton contentType="lesson" contentId={lesson.id} />
         </div>
       )}
+      </div>
     </div>
   );
 }

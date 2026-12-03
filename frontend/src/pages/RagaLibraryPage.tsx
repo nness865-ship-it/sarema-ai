@@ -95,9 +95,12 @@ export default function RagaLibraryPage() {
   const [compareWith, setCompareWith] = useState<string | null>(null);
   const [note, setNote] = useState("C");
   const [octave, setOctave] = useState(3);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    getRagaLibrary().then(setRagas);
+    getRagaLibrary()
+      .then(setRagas)
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load the raga library."));
   }, []);
 
   const tonicHz = noteNameToHz(note, octave);
@@ -132,6 +135,12 @@ export default function RagaLibraryPage() {
           scope yet.
         </p>
       </div>
+
+      {loadError && (
+        <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-4 text-sm text-[var(--sarema-danger)]">
+          {loadError}
+        </div>
+      )}
 
       {nowRagas.length > 0 && (
         <div className="rounded-lg border border-[var(--sarema-gold)]/40 bg-[var(--sarema-gold)]/10 px-4 py-3 text-xs text-[var(--sarema-gold-soft)]">

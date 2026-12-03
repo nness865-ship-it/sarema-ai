@@ -33,10 +33,15 @@ export default function ReferenceLibrary() {
   const [tab, setTab] = useState<"taals" | "forms">("taals");
   const [taals, setTaals] = useState<TaalDef[]>([]);
   const [forms, setForms] = useState<FormEntry[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    getTaals().then(setTaals);
-    getForms().then(setForms);
+    getTaals()
+      .then(setTaals)
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load the reference library."));
+    getForms()
+      .then(setForms)
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load the reference library."));
   }, []);
 
   return (
@@ -48,6 +53,12 @@ export default function ReferenceLibrary() {
           the major performance forms. (Raga profiles and the term glossary have their own pages in the main nav.)
         </p>
       </div>
+
+      {loadError && (
+        <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-4 text-sm text-[var(--sarema-danger)]">
+          {loadError}
+        </div>
+      )}
 
       <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit max-w-full overflow-x-auto">
         <button

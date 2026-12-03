@@ -9,9 +9,12 @@ export default function GlossaryPage() {
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [queued, setQueued] = useState<Set<string>>(() => new Set(loadSrsItems().map((i) => i.id)));
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    getGlossary().then(setTerms);
+    getGlossary()
+      .then(setTerms)
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load the glossary."));
   }, []);
 
   const filtered = useMemo(() => {
@@ -30,6 +33,12 @@ export default function GlossaryPage() {
           guessing.
         </p>
       </div>
+
+      {loadError && (
+        <div className="rounded-lg border border-[var(--sarema-danger)]/50 bg-[var(--sarema-danger)]/10 p-4 text-sm text-[var(--sarema-danger)]">
+          {loadError}
+        </div>
+      )}
 
       <div className="relative">
         <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--sarema-ivory-dim)]" />
@@ -68,7 +77,7 @@ export default function GlossaryPage() {
             )}
           </div>
         ))}
-        {filtered.length === 0 && <p className="text-sm text-[var(--sarema-ivory-dim)] p-4">No terms match that search.</p>}
+        {filtered.length === 0 && !loadError && <p className="text-sm text-[var(--sarema-ivory-dim)] p-4">No terms match that search.</p>}
       </div>
     </div>
   );
