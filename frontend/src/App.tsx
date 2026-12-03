@@ -19,6 +19,7 @@ import MyLibrary from "./pages/MyLibrary";
 import ReferenceLibrary from "./pages/ReferenceLibrary";
 import SettingsPage from "./pages/SettingsPage";
 import AppSidebar, { PAGE_TITLES } from "./components/AppSidebar";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { useAuth } from "./contexts/AuthContext";
 import type { View } from "./types/view";
 
@@ -104,6 +105,7 @@ export default function App() {
         </header>
 
         <main className="flex-1 min-w-0">
+          <ErrorBoundary fullScreen={false} key={view}>
           {view === "landing" ? (
             <DashboardPage onNavigate={setView} />
           ) : view === "analyze" ? (
@@ -137,6 +139,7 @@ export default function App() {
           ) : (
             <GuruPage />
           )}
+          </ErrorBoundary>
         </main>
       </div>
       <SaveFeedbackToast />
