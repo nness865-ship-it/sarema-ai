@@ -19,6 +19,14 @@ import { getGuruSessionId } from "../utils/guruSession";
 import type { AnalysisResult, JobStatus } from "../types/analysis";
 
 type Phase = "idle" | "uploading" | "analyzing" | "ready" | "error";
+type ResultTab = "pitch" | "raga" | "practice" | "taans";
+
+const RESULT_TABS: { id: ResultTab; label: string }[] = [
+  { id: "pitch", label: "Pitch & Swar" },
+  { id: "raga", label: "Raga" },
+  { id: "practice", label: "Rhythm & Practice" },
+  { id: "taans", label: "Taans & Sections" },
+];
 
 export default function AnalyzeApp() {
   const [phase, setPhase] = useState<Phase>("idle");
@@ -34,6 +42,7 @@ export default function AnalyzeApp() {
   const [currentTime, setCurrentTime] = useState(0);
   const [inputMode, setInputMode] = useState<"upload" | "record">("upload");
   const [wasAccompanied, setWasAccompanied] = useState(false);
+  const [resultTab, setResultTab] = useState<ResultTab>("pitch");
   const pollRef = useRef<number | null>(null);
 
   const stopPolling = useCallback(() => {
@@ -118,6 +127,7 @@ export default function AnalyzeApp() {
     setAudioSource("original");
     setLoopRegion(null);
     setWasAccompanied(false);
+    setResultTab("pitch");
   };
 
   const handleRecorded = useCallback(
@@ -223,34 +233,59 @@ export default function AnalyzeApp() {
 
           <TonicPanel tonic={result.tonic} onCorrect={handleTonicCorrect} />
 
-          <SwarTimeline events={result.swar_events} duration={duration || result.audio.duration_seconds} onSeek={handleSeek} jobId={jobId} />
+          <div className="flex gap-1 bg-[var(--sarema-surface)] border border-[var(--sarema-border)] rounded-full p-1 w-fit overflow-x-auto">
+            {RESULT_TABS.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setResultTab(t.id)}
+                className={`px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                  resultTab === t.id
+                    ? "bg-[var(--sarema-gold)] text-[#15130f]"
+                    : "text-[var(--sarema-ivory-dim)] hover:text-[var(--sarema-ivory)]"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
 
-          <PitchContourChart contour={result.pitch_contour} />
+          {resultTab === "pitch" && (
+            <>
+              <SwarTimeline events={result.swar_events} duration={duration || result.audio.duration_seconds} onSeek={handleSeek} jobId={jobId} />
+              <PitchContourChart contour={result.pitch_contour} />
+              <SwarDistribution distribution={result.swar_distribution} />
+            </>
+          )}
 
-          <SwarDistribution distribution={result.swar_distribution} />
+          {resultTab === "raga" && (
+            <>
+              <RagaPanel candidates={result.raga_candidates} jobId={jobId} />
+              <TakeComparison events={result.swar_events} />
+            </>
+          )}
 
-          <RagaPanel candidates={result.raga_candidates} jobId={jobId} />
+          {resultTab === "practice" && (
+            <PracticeScore
+              jobId={jobId}
+              events={result.swar_events}
+              rhythm={result.rhythm}
+              knownTaals={result.known_taals}
+              duration={duration || result.audio.duration_seconds}
+              currentTime={currentTime}
+              onSeek={handleSeek}
+            />
+          )}
 
-          <TakeComparison events={result.swar_events} />
-
-          <PracticeScore
-            jobId={jobId}
-            events={result.swar_events}
-            rhythm={result.rhythm}
-            knownTaals={result.known_taals}
-            duration={duration || result.audio.duration_seconds}
-            currentTime={currentTime}
-            onSeek={handleSeek}
-          />
-
-          <TaanAndSections
-            taans={result.taan_candidates}
-            sections={result.sections}
-            events={result.swar_events}
-            currentTime={currentTime}
-            onSeek={handleSeek}
-            onPractice={handlePractice}
-          />
+          {resultTab === "taans" && (
+            <TaanAndSections
+              taans={result.taan_candidates}
+              sections={result.sections}
+              events={result.swar_events}
+              currentTime={currentTime}
+              onSeek={handleSeek}
+              onPractice={handlePractice}
+            />
+          )}
 
           <ExperimentalNotice modules={result.experimental_modules} />
         </>
