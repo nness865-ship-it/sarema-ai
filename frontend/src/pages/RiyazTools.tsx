@@ -47,12 +47,14 @@ export default function RiyazTools() {
         ))}
       </div>
 
-      {tab === "drone" && (
-        <div className="space-y-5">
-          <TanpuraPlayer />
-          <Tuner />
-        </div>
-      )}
+      {/* The tanpura stays mounted (just hidden) on every tab, so it keeps
+          droning while you switch to the taal / phrase / karaoke tools —
+          unmounting it is what stopped the sound. The tuner still unmounts
+          when you leave, so it doesn't hold the microphone in the background. */}
+      <div className={tab === "drone" ? "space-y-5" : "hidden"}>
+        <TanpuraPlayer />
+        {tab === "drone" && <Tuner />}
+      </div>
 
       {tab === "taal" && (
         <div className="space-y-5">

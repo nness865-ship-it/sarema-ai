@@ -59,6 +59,12 @@ export interface AmbienceOptions {
   bassBoostFrequency?: number; // where the shelf starts, Hz — kept low/tight
   // so it adds depth without bleeding into low-mids and sounding boxy.
   airBoostDb?: number; // high-shelf boost for brightness/openness
+  // Clarity controls, all neutral by default. Low-pitched drones get muddy
+  // fast — rumble below the fundamental, a boomy 200-300Hz build-up, and
+  // pluck attacks that blur together — so these let a caller clean that up.
+  lowCutHz?: number; // highpass below this (0 = off), removes sub rumble
+  lowMidCutDb?: number; // negative = cut the ~250Hz "boxy/muddy" region
+  presenceDb?: number; // positive = boost ~2.5kHz so each pluck's attack reads clearly
 }
 
 /** Builds source -> air (brightness) -> bass shelf -> [dry + reverb] ->
@@ -67,17 +73,51 @@ export interface AmbienceOptions {
  * a 5.2kHz lowpass "for warmth," which just made everything sound dull and
  * closed-in. Brightness now comes from an actual high-shelf boost instead. */
 export function createAmbientChain(ctx: AudioContext, destination: AudioNode, options: AmbienceOptions = {}): AmbientChain {
-  const { reverbMix = 0.3, reverbDecaySeconds = 2.8, bassBoostDb = 0, bassBoostFrequency = 120, airBoostDb = 3 } = options;
+  const {
+    reverbMix = 0.3,
+    reverbDecaySeconds = 2.8,
+    bassBoostDb = 0,
+    bassBoostFrequency = 120,
+    airBoostDb = 3,
+    lowCutHz = 0,
+    lowMidCutDb = 0,
+    presenceDb = 0,
+  } = options;
 
   const air = ctx.createBiquadFilter();
   air.type = "highshelf";
   air.frequency.value = 6500;
   air.gain.value = airBoostDb;
 
+  // Peaking filters at 0dB gain are transparent, so these are always in the
+  // chain and only do anything when a caller asks for clarity.
+  const lowMid = ctx.createBiquadFilter();
+  lowMid.type = "peaking";
+  lowMid.frequency.value = 250;
+  lowMid.Q.value = 0.9;
+  lowMid.gain.value = lowMidCutDb;
+
+  const presence = ctx.createBiquadFilter();
+  presence.type = "peaking";
+  presence.frequency.value = 2500;
+  presence.Q.value = 0.8;
+  presence.gain.value = presenceDb;
+
   const bassShelf = ctx.createBiquadFilter();
   bassShelf.type = "lowshelf";
   bassShelf.frequency.value = bassBoostFrequency;
   bassShelf.gain.value = bassBoostDb;
+
+  let head: AudioNode = air;
+  if (lowCutHz > 0) {
+    const lowCut = ctx.createBiquadFilter();
+    lowCut.type = "highpass";
+    lowCut.frequency.value = lowCutHz;
+    lowCut.Q.value = 0.7;
+    air.connect(lowCut);
+    head = lowCut;
+  }
+  head.connect(lowMid).connect(presence);
 
   const dryGain = ctx.createGain();
   dryGain.gain.value = 1 - reverbMix;
@@ -90,7 +130,7 @@ export function createAmbientChain(ctx: AudioContext, destination: AudioNode, op
 
   const limiter = createPeakLimiter(ctx, destination);
 
-  air.connect(bassShelf);
+  presence.connect(bassShelf);
   bassShelf.connect(dryGain).connect(limiter);
   bassShelf.connect(convolver).connect(wetGain).connect(limiter);
 
