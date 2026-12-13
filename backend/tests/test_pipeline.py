@@ -71,7 +71,7 @@ class TestRunAnalysis:
             pipeline, "separate_vocals", lambda jid, path: {"vocals_path": "v.wav", "accompaniment_path": "a.wav"}
         )
         monkeypatch.setattr(pipeline, "track_pitch", lambda y, sr: object())
-        monkeypatch.setattr(pipeline, "detect_tonic", lambda pt: FakeTonicResult())
+        monkeypatch.setattr(pipeline, "detect_tonic", lambda pt, **kw: FakeTonicResult())
         monkeypatch.setattr(pipeline, "transcribe_swars", lambda pt, tonic_hz: FakeTranscription())
         monkeypatch.setattr(pipeline, "swar_distribution", lambda events: {"Sa": 1.0})
         monkeypatch.setattr(pipeline, "identify_raga", lambda events: [FakeRagaCandidate()])
@@ -116,7 +116,7 @@ class TestRunAnalysis:
 
     def test_fails_the_job_when_no_tonic_can_be_detected(self, monkeypatch, tmp_path):
         job_id = self._setup(monkeypatch, tmp_path)
-        monkeypatch.setattr(pipeline, "detect_tonic", lambda pt: FakeTonicResult(detected_hz=0.0, confidence=0.0))
+        monkeypatch.setattr(pipeline, "detect_tonic", lambda pt, **kw: FakeTonicResult(detected_hz=0.0, confidence=0.0))
         pipeline.run_analysis(job_id, "/tmp/song.wav")
         job = repository.get_job(job_id)
         assert job.status == "failed"

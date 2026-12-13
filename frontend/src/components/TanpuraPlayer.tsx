@@ -10,9 +10,18 @@ import {
   transposeNote,
 } from "../utils/pitch";
 import { getRememberedSa, rememberSa } from "../utils/myTonic";
-import { getAudioContext } from "../utils/riyazAudio";
+import { getAudioContext, getDroneTap } from "../utils/riyazAudio";
 import { loadSample, loopSample } from "../utils/sampleBank";
-import { applyLoopFade, createAmbientChain, createPeakLimiter } from "../utils/ambience";
+import { createAmbientChain, createPeakLimiter } from "../utils/ambience";
+import {
+  DRONE_TONE_HARMONICS,
+  SECOND_STRING_BALANCE,
+  droneToneGain,
+  droneTones,
+  wavePeak,
+  makeSeamlessLoop,
+  sampledRms,
+} from "../utils/tanpuraDsp";
 
 // Real per-key tanpura recordings (Sa-Pa and Sa-Ma tuned), sourced from
 // ragajunglism.org — each file is the tanpura's own natural playing cycle
@@ -43,12 +52,12 @@ function sampleUrl(key: string, second: SecondString): string {
   return second === "Pa" ? `/samples/tanpura_keys/${key}.mp3` : `/samples/tanpura_keys_sama/${key}.mp3`;
 }
 
-// How far apart (seconds) the two overlapping layers start — small enough
-// that a pluck from one layer rings into the other's attack, which is the
-// whole point; not so large that they just sound like two separate loops.
-const OVERLAP_DELAY_SECONDS = 0.35;
-const MIN_CYCLE_SECONDS = 3;
 const MAX_CYCLE_SECONDS = 30; // the trimmed recordings are 30s long
+// Fixed sound settings (these used to be sliders; the panel is kept minimal).
+// Chosen by measurement: light bass so the low end doesn't bury Pa, a single
+// layer (a second overlapping copy only smeared Sa and Pa), the longest
+// seamless loop, and the natural (unfiltered) recording.
+const BASS = 0.2;
 
 const fmt = (n: { note: string; octave: number }) => `${n.note}${n.octave}`;
 
@@ -110,16 +119,7 @@ export default function TanpuraPlayer() {
   // between major and minor).
   const [scale, setScale] = useState<ScaleType>("major");
   const [volume, setVolume] = useState(2.0);
-  const [bass, setBass] = useState(0.5);
-  // 0 = just the single clean loop; higher = a second copy of the same real
-  // recording, started slightly later, mixed in louder — thickening the
-  // natural pluck-decay overlap instead of adding anything synthetic.
-  const [overlap, setOverlap] = useState(0.4);
-  // How much of the 30s recording plays before it loops back — shorter
-  // means you hear the loop point (and the next pluck transition) sooner;
-  // this is a loop-window change, not a playback-rate change, so pitch
-  // stays exactly correct regardless of setting.
-  const [cycleSeconds, setCycleSeconds] = useState(12);
+  const [tones, setTones] = useState(0.8);
   const [playing, setPlaying] = useState(false);
 
   // Just informational — reflects the remembered Sa in Hz if one exists,
@@ -127,17 +127,14 @@ export default function TanpuraPlayer() {
   const rememberedHz = initial;
 
   const loopRef = useRef<{ source: AudioBufferSourceNode; gainNode: GainNode } | null>(null);
-  const overlapRef = useRef<{ source: AudioBufferSourceNode; gainNode: GainNode } | null>(null);
-  const bassShelfRef = useRef<BiquadFilterNode | null>(null);
+  const toneGainRef = useRef<GainNode | null>(null);
+  const toneOscsRef = useRef<OscillatorNode[]>([]);
+  const tanpuraRmsRef = useRef(0.1);
   const outputGainRef = useRef<GainNode | null>(null);
   const playingRef = useRef(false);
   // Bumped on every start/stop so a slow sample load from an earlier start
   // can't begin playing after the user has already changed Sa again.
   const startTokenRef = useRef(0);
-  // Bass and overlap are scaled down for low Sa (see lowness); kept here so
-  // the live slider effects apply the same scaling as start() did.
-  const bassScaleRef = useRef(1);
-  const overlapScaleRef = useRef(1);
 
   const secondNotes = secondStringNotes(note, octave, second);
   const scaleInfo = SCALES[scale];
@@ -147,21 +144,19 @@ export default function TanpuraPlayer() {
     if (outputGainRef.current) outputGainRef.current.gain.value = volume;
   }, [volume]);
 
-  useEffect(() => {
-    if (bassShelfRef.current) bassShelfRef.current.gain.value = bass * 20 * bassScaleRef.current;
-  }, [bass]);
 
   useEffect(() => {
-    if (overlapRef.current) overlapRef.current.gainNode.gain.value = overlap * overlapScaleRef.current;
-  }, [overlap]);
+    const g = toneGainRef.current;
+    if (g) g.gain.setTargetAtTime(droneToneGain(tones, tanpuraRmsRef.current), g.context.currentTime, 0.08);
+  }, [tones]);
 
+  // Share the chosen Sa right away (not only on Play), so Live Sur Feedback
+  // and the Tuner follow the tanpura's dropdowns.
   useEffect(() => {
-    const clamped = Math.min(cycleSeconds, MAX_CYCLE_SECONDS);
-    if (loopRef.current) loopRef.current.source.loopEnd = clamped;
-    if (overlapRef.current) overlapRef.current.source.loopEnd = clamped;
-  }, [cycleSeconds]);
+    rememberSa(noteNameToHz(note, octave));
+  }, [note, octave]);
 
-  // A new Sa can mean a different source recording and different clarity
+  // A new Sa can mean a different source recording and different low-end
   // settings, so restart rather than just nudging the playback rate.
   useEffect(() => {
     if (!playingRef.current) return;
@@ -178,12 +173,16 @@ export default function TanpuraPlayer() {
       loopRef.current.source.stop();
       loopRef.current = null;
     }
-    if (overlapRef.current) {
-      overlapRef.current.source.stop();
-      overlapRef.current = null;
+    const toneGain = toneGainRef.current;
+    if (toneGain) {
+      // short fade so the pure tones don't click off
+      const now = toneGain.context.currentTime;
+      toneGain.gain.cancelScheduledValues(now);
+      toneGain.gain.setTargetAtTime(0, now, 0.03);
+      toneOscsRef.current.forEach((o) => o.stop(now + 0.2));
     }
-    bassShelfRef.current = null;
-    outputGainRef.current = null;
+    toneGainRef.current = null;
+    toneOscsRef.current = [];
   };
 
   const start = async () => {
@@ -194,11 +193,8 @@ export default function TanpuraPlayer() {
     const ctx = getAudioContext();
     const { key, rate, targetMidi } = pickRecording(note, octave, second);
     const low = lowness(targetMidi);
-    bassScaleRef.current = 1 - 0.6 * low;
-    overlapScaleRef.current = 1 - 0.5 * low;
     const buffer = await loadSample(ctx, sampleUrl(key, second));
     if (token !== startTokenRef.current) return; // stopped or restarted while loading
-    applyLoopFade(buffer, 0.12);
 
     const outputGain = ctx.createGain();
     outputGain.gain.value = volume;
@@ -206,6 +202,8 @@ export default function TanpuraPlayer() {
     // limiter — a second safety limiter catches whatever that pushes into
     // clipping range, instead of the speakers just clipping hard.
     outputGain.connect(createPeakLimiter(ctx, ctx.destination));
+    // Let the pitch tools hear what the tanpura plays, to tell it apart from the voice.
+    outputGain.connect(getDroneTap());
     outputGainRef.current = outputGain;
 
     const ambient = createAmbientChain(ctx, outputGain, {
@@ -214,36 +212,50 @@ export default function TanpuraPlayer() {
       // fundamental instead of sitting on it, and mud is cut / attack lifted.
       reverbMix: 0.3 - 0.2 * low,
       reverbDecaySeconds: 2.8 - 1.4 * low,
-      bassBoostDb: bass * 20 * bassScaleRef.current,
+      bassBoostDb: BASS * 20 * (1 - 0.6 * low),
       bassBoostFrequency: 110 - 45 * low,
       airBoostDb: 6.5,
       lowCutHz: low > 0 ? 45 : 0,
       lowMidCutDb: -5 * low,
       presenceDb: 4 * low,
     });
-    bassShelfRef.current = ambient.bassShelf;
 
-    const clampedCycle = Math.min(cycleSeconds, MAX_CYCLE_SECONDS, buffer.duration);
+    const input = ambient.input;
 
-    const loop = loopSample(ctx, ambient.input, buffer, rate, 1);
-    loop.source.loopStart = 0;
-    loop.source.loopEnd = clampedCycle;
+    // A gapless loop of the chosen cycle: the audio after the loop point is
+    // crossfaded into its start, so the cycle never drops out or clicks.
+    const loopBuffer = makeSeamlessLoop(ctx, buffer, MAX_CYCLE_SECONDS);
+    const loop = loopSample(ctx, input, loopBuffer, rate, 1);
     loopRef.current = loop;
 
-    // Second copy of the exact same real recording, same pitch, started a
-    // beat later — the overlap this creates is between two instances of
-    // real audio, not a synthesized layer.
-    const overlapSrc = ctx.createBufferSource();
-    overlapSrc.buffer = buffer;
-    overlapSrc.loop = true;
-    overlapSrc.loopStart = 0;
-    overlapSrc.loopEnd = clampedCycle;
-    overlapSrc.playbackRate.value = rate;
-    const overlapGain = ctx.createGain();
-    overlapGain.gain.value = overlap * overlapScaleRef.current;
-    overlapSrc.connect(overlapGain).connect(ambient.input);
-    overlapSrc.start(ctx.currentTime + OVERLAP_DELAY_SECONDS);
-    overlapRef.current = { source: overlapSrc, gainNode: overlapGain };
+    // Steady Sa / Pa(Ma) tones with the recording, level-matched to it and
+    // faded in. They go straight to the output — no reverb or EQ — so the
+    // pitch is exact and never smeared: singing Sa or Pa in tune locks on.
+    tanpuraRmsRef.current = sampledRms(loopBuffer.getChannelData(0)) || 0.1;
+    const toneGain = ctx.createGain();
+    toneGain.gain.value = 0;
+    toneGain.gain.setTargetAtTime(droneToneGain(tones, tanpuraRmsRef.current), ctx.currentTime, 0.3);
+    toneGain.connect(outputGain);
+    // Warm but simple tones (see DRONE_TONE_HARMONICS): steady pitch to lock
+    // onto, audible even on laptop speakers; the buzz comes from the tanpura.
+    const corePeak = wavePeak(DRONE_TONE_HARMONICS);
+    const coreImag = new Float32Array([0, ...DRONE_TONE_HARMONICS]);
+    const coreWave = ctx.createPeriodicWave(new Float32Array(coreImag.length), coreImag, {
+      disableNormalization: true,
+    });
+    // Pa/Ma level calibrated per recording so Sa and Pa/Ma sound equally loud.
+    const secondWeight = SECOND_STRING_BALANCE[second][key] ?? 1.15;
+    toneOscsRef.current = droneTones(noteNameToHz(note, octave), second, secondWeight).map((tone) => {
+      const osc = ctx.createOscillator();
+      osc.setPeriodicWave(coreWave);
+      osc.frequency.value = tone.frequency;
+      const g = ctx.createGain();
+      g.gain.value = tone.weight / corePeak;
+      osc.connect(g).connect(toneGain);
+      osc.start();
+      return osc;
+    });
+    toneGainRef.current = toneGain;
 
     setPlaying(true);
   };
@@ -256,11 +268,8 @@ export default function TanpuraPlayer() {
         <Music2 size={15} className="text-[var(--sarema-gold)]" /> Tanpura
       </h3>
       <p className="text-xs text-[var(--sarema-ivory-dim)]/70 mb-4">
-A real tanpura recording, tuned per-key. Sa and {second} are the instrument's own strings, plucked in its natural
-        cycle — that's the base ambience. Overlap adds a second copy of the same real recording, started a beat
-        later, so you control how thick that overlap gets; Cycle length controls how much of the recording plays
-        before looping back (no pitch change either way).{" "}
-        {rememberedHz != null && <>Your last Sa was ~{rememberedHz.toFixed(1)} Hz — pick the closest note below.</>}
+        A real tanpura in your key, with a steady Sa and {second} underneath so you can always hear what to match.{" "}
+        {rememberedHz != null && <>Your last Sa was ~{rememberedHz.toFixed(1)} Hz.</>}
       </p>
 
       <div className="grid grid-cols-2 gap-4 mb-4">
@@ -311,7 +320,13 @@ A real tanpura recording, tuned per-key. Sa and {second} are the instrument's ow
             <option value="Pa">Pa (most ragas)</option>
             <option value="Ma">Ma (ragas that drop Pa, e.g. Marwa, Puriya Kalyan)</option>
           </select>
-          <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1 mt-3">Scale</label>
+        </div>
+      </div>
+
+      <details className="mb-4 rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-3 py-2">
+        <summary className="cursor-pointer text-xs text-[var(--sarema-ivory)]">Notes for this key — scale &amp; Pa / Ma chart</summary>
+        <div className="mt-3">
+          <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Scale</label>
           <select
             value={scale}
             onChange={(e) => setScale(e.target.value as ScaleType)}
@@ -321,9 +336,7 @@ A real tanpura recording, tuned per-key. Sa and {second} are the instrument's ow
             <option value="minor">Minor — Asavari thaat (komal Ga, Dha, Ni)</option>
           </select>
         </div>
-      </div>
-
-      <div className="mb-4">
+      <div className="mb-4 mt-3">
         <p className="text-xs text-[var(--sarema-ivory-dim)] mb-2">
           {scaleInfo.label} scale on {note}
           {octave} — the tanpura sounds the same for major and minor; this shows which keys to sing.
@@ -358,10 +371,8 @@ A real tanpura recording, tuned per-key. Sa and {second} are the instrument's ow
         </div>
       </div>
 
-      <details className="mb-4 rounded border border-[var(--sarema-border)] bg-[var(--sarema-surface-2)] px-3 py-2">
-        <summary className="cursor-pointer text-xs text-[var(--sarema-ivory)]">
-          Sa → Pa / Ma chart for every key (octave {octave})
-        </summary>
+      <div>
+        <p className="text-xs text-[var(--sarema-ivory)] mt-2">Sa → Pa / Ma for every key (octave {octave})</p>
         <p className="text-[11px] text-[var(--sarema-ivory-dim)]/70 mt-2 mb-2">
           Pa is always 7 semitones (keys, counting black ones) above Sa; Ma is 5 — same in major and minor.
           The last column lists the {scaleInfo.label.toLowerCase()} scale ({scaleInfo.thaat}). Click a row to
@@ -406,6 +417,7 @@ A real tanpura recording, tuned per-key. Sa and {second} are the instrument's ow
             })}
           </tbody>
         </table>
+      </div>
       </details>
 
       <div className="grid grid-cols-2 gap-4 mb-5">
@@ -422,42 +434,16 @@ A real tanpura recording, tuned per-key. Sa and {second} are the instrument's ow
           />
         </div>
         <div>
-          <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">Bass</label>
+          <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">
+            Sa &amp; {second} guide — {tones === 0 ? "off, tanpura only" : `${Math.round(tones * 100)}%`}
+          </label>
           <input
             type="range"
             min={0}
             max={1}
             step={0.05}
-            value={bass}
-            onChange={(e) => setBass(parseFloat(e.target.value))}
-            className="w-full accent-[var(--sarema-gold)]"
-          />
-        </div>
-        <div>
-          <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">
-            Overlap — {overlap === 0 ? "off, single layer" : `second layer at ${Math.round(overlap * 100)}%`}
-          </label>
-          <input
-            type="range"
-            min={0}
-            max={1.2}
-            step={0.05}
-            value={overlap}
-            onChange={(e) => setOverlap(parseFloat(e.target.value))}
-            className="w-full accent-[var(--sarema-gold)]"
-          />
-        </div>
-        <div>
-          <label className="text-xs text-[var(--sarema-ivory-dim)] block mb-1">
-            Cycle length — {cycleSeconds.toFixed(0)}s before it loops back
-          </label>
-          <input
-            type="range"
-            min={MIN_CYCLE_SECONDS}
-            max={MAX_CYCLE_SECONDS}
-            step={1}
-            value={cycleSeconds}
-            onChange={(e) => setCycleSeconds(parseFloat(e.target.value))}
+            value={tones}
+            onChange={(e) => setTones(parseFloat(e.target.value))}
             className="w-full accent-[var(--sarema-gold)]"
           />
         </div>

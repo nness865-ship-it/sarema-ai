@@ -42,11 +42,22 @@ def run_analysis(job_id: str, file_path: str, manual_tonic_hz: Optional[float] =
         # still uses the original mix, since the percussion it needs to track
         # is exactly what separation removes.
         pitch_source = audio
+        # The tanpura is the most reliable witness to Sa, so tonic detection
+        # also listens to the accompaniment: the separated stem when we have
+        # it, otherwise the full mix (where only the gaps between the
+        # singer's phrases are used, so the voice can't pose as a drone).
+        drone_source = audio
+        drone_is_stem = False
         separation_payload = None
         update_job(job_id, stage="separating_vocals", progress=0.12)
         try:
             stems = separate_vocals(job_id, file_path)
             pitch_source = load_audio(stems["vocals_path"])
+            try:
+                drone_source = load_audio(stems["accompaniment_path"])
+                drone_is_stem = True
+            except Exception as exc:  # noqa: BLE001 — the full mix still works for drone evidence
+                logger.warning("Could not load accompaniment stem for job %s, using full mix for drone: %s", job_id, exc)
             separation_payload = stems
             update_job(
                 job_id,
@@ -63,7 +74,12 @@ def run_analysis(job_id: str, file_path: str, manual_tonic_hz: Optional[float] =
 
         if manual_tonic_hz and manual_tonic_hz > 0:
             tonic_hz = manual_tonic_hz
-            tonic_result = detect_tonic(pitch_track)
+            tonic_result = detect_tonic(
+                pitch_track,
+                drone_y=drone_source.y,
+                drone_sr=drone_source.sr,
+                drone_is_accompaniment_stem=drone_is_stem,
+            )
             tonic_payload = {
                 "detected_hz": round(tonic_hz, 2),
                 "confidence": 1.0,
@@ -72,7 +88,12 @@ def run_analysis(job_id: str, file_path: str, manual_tonic_hz: Optional[float] =
             }
         else:
             update_job(job_id, stage="detecting_tonic", progress=0.35)
-            tonic_result = detect_tonic(pitch_track)
+            tonic_result = detect_tonic(
+                pitch_track,
+                drone_y=drone_source.y,
+                drone_sr=drone_source.sr,
+                drone_is_accompaniment_stem=drone_is_stem,
+            )
             if tonic_result.detected_hz <= 0:
                 raise RuntimeError(
                     "Could not estimate a tonic — the recording may have too little "

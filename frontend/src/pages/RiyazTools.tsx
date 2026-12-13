@@ -9,6 +9,7 @@ import AlankarGenerator from "../components/AlankarGenerator";
 import TaanBuilder from "../components/TaanBuilder";
 import BolNotationEditor from "../components/BolNotationEditor";
 import Tuner from "../components/Tuner";
+import SurFeedback from "../components/SurFeedback";
 import KaraokeRiyaz from "../components/KaraokeRiyaz";
 
 type RiyazTab = "drone" | "taal" | "phrase" | "karaoke";
@@ -53,26 +54,27 @@ export default function RiyazTools() {
           when you leave, so it doesn't hold the microphone in the background. */}
       <div className={tab === "drone" ? "space-y-5" : "hidden"}>
         <TanpuraPlayer />
+        {/* Mic-based tools unmount off-tab so they don't keep the microphone open. */}
+        {tab === "drone" && <SurFeedback />}
         {tab === "drone" && <Tuner />}
       </div>
 
-      {tab === "taal" && (
-        <div className="space-y-5">
-          <TaalMetronome />
-          <CustomTaalBuilder />
-          <PaltaTaalPlayer />
-          <BolNotationEditor />
-        </div>
-      )}
+      {/* Taal and phrase tools stay mounted too (hidden when not shown), so a
+          taal or phrase keeps playing when you switch to the tanpura and back
+          — unmounting a tab is what stopped its sound. Neither uses the mic. */}
+      <div className={tab === "taal" ? "space-y-5" : "hidden"}>
+        <TaalMetronome />
+        <CustomTaalBuilder />
+        <PaltaTaalPlayer />
+        <BolNotationEditor />
+      </div>
 
-      {tab === "phrase" && (
-        <div className="space-y-5">
-          <PhraseEditor />
-          <AlankarGenerator />
-          <TaanBuilder />
-          <BandishResetter />
-        </div>
-      )}
+      <div className={tab === "phrase" ? "space-y-5" : "hidden"}>
+        <PhraseEditor />
+        <AlankarGenerator />
+        <TaanBuilder />
+        <BandishResetter />
+      </div>
 
       {tab === "karaoke" && <KaraokeRiyaz />}
     </div>
