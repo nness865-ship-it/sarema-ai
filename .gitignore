@@ -23,3 +23,37 @@ frontend/.env.local
 *.log
 
 .claude/settings.local.json
+
+# Installers, archives and duplicate copies
+*.dmg
+*.tgz
+*.zip
+v2sync.tgz
+v2 2/
+Claude outputs/
+
+# Build output and generated files
+v2/release/
+v2/dist/
+v2/node_modules/
+v2/tsconfig.tsbuildinfo
+v2/electron/app-config.json
+
+# Local secrets and user data
+frontend/.env.local
+frontend/.env.*.local
+backend/storage/
+backend/venv/
+
+*.dmg
+*.tgz
+*.zip
+v2 2/
+Claude outputs/
+v2/release/
+v2/dist/
+v2/node_modules/
+v2/tsconfig.tsbuildinfo
+v2/electron/app-config.json
+backend/storage/
+backend/venv/

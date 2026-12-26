@@ -1,0 +1,20 @@
+Harmonium note recordings (public/samples/harmonium/*.mp3) are extracted from
+"Harmonium Samples - All Keys and Drones" by donyaquick on Freesound:
+https://freesound.org/people/donyaquick/sounds/330410/
+Creative Commons 0 (public domain dedication) — see
+http://creativecommons.org/publicdomain/zero/1.0/
+
+The original is a single 7m37s recording of a harmonium playing one
+continuous chromatic run (every key from C2 to D5) followed by a few longer
+drone notes. It was split into 39 individual real note files, one per
+semitone from C2 to D5, by silence-segmenting the recording and pitch-labeling
+each segment with this app's own pYIN pitch tracker (the same one used for
+analysis) — not guessed or hand-labeled. Each file keeps up to ~2.6s of the
+real sustain with a short fade-out to avoid a click; the drone section at the
+end of the original was discarded (not needed here).
+
+All 39 notes used by the Guru's phrase playback are these real recordings;
+nothing here is synthesized. A request for a pitch outside this C2-D5 range
+falls back to the same real recording for that note name one octave away,
+played back pitch-shifted by a whole octave (not a sub-semitone amount) to
+keep the timbre close to real.

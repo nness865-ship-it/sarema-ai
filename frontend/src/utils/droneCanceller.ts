@@ -205,7 +205,11 @@ export class DroneCanceller {
   /** Measured delay, in frames, from the tanpura's output to the mic. */
   lag = 0;
 
-  constructor(private sampleRate: number) {}
+  private sampleRate: number;
+
+  constructor(sampleRate: number) {
+    this.sampleRate = sampleRate;
+  }
 
   /**
    * One frame of mic audio, and the same moment of the tanpura's own output

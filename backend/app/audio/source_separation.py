@@ -8,7 +8,9 @@ the pipeline keeps the original mixed audio as the fallback analysis source
 if separation fails or is unavailable.
 """
 
+import importlib.util
 import shutil
+import sys
 import subprocess
 from pathlib import Path
 from typing import Optional
@@ -33,7 +35,7 @@ def separate_vocals(job_id: str, audio_path: str) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     cmd = [
-        "python", "-m", "demucs",
+        sys.executable, "-m", "demucs",
         "--two-stems", "vocals",
         "-n", MODEL_NAME,
         # Demucs defaults to 1 random temporal shift ("equivariant
@@ -74,4 +76,5 @@ def separate_vocals(job_id: str, audio_path: str) -> dict:
 
 
 def demucs_available() -> bool:
-    return shutil.which("python") is not None
+    # The engine's own interpreter (the venv), not whatever "python" is on PATH.
+    return importlib.util.find_spec("demucs") is not None

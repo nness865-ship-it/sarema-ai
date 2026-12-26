@@ -28,7 +28,7 @@ describe("ExperimentalNotice", () => {
   });
 
   it("falls back to the raw status for an unknown status value", () => {
-    render(<ExperimentalNotice modules={{ taan_detection: { status: "weird-status", reason: "" } }} />);
+    render(<ExperimentalNotice modules={{ taan_detection: { status: "weird-status" as never, reason: "" } }} />);
     expect(screen.getByText("weird-status")).toBeTruthy();
   });
 
@@ -38,7 +38,7 @@ describe("ExperimentalNotice", () => {
   });
 
   it("falls back to a generic message when no reason is given", () => {
-    // @ts-expect-error -- reason omitted on purpose to exercise the fallback
+    // reason omitted on purpose to exercise the fallback
     render(<ExperimentalNotice modules={{ section_detection: { status: "heuristic" } }} />);
     expect(screen.getByText("— no further detail available")).toBeTruthy();
   });

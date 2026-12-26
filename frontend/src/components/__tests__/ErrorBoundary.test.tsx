@@ -76,7 +76,7 @@ describe("ErrorBoundary", () => {
     await user.click(screen.getByText("Reload"));
 
     expect(reloadSpy).toHaveBeenCalledTimes(1);
-    window.location = originalLocation;
+    Object.defineProperty(window, "location", { value: originalLocation, configurable: true, writable: true });
   });
 
   it("uses a shorter fallback when fullScreen is explicitly false", () => {

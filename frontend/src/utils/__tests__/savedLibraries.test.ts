@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { deleteAlankar, duplicateAlankar, loadAlankars, saveAlankar } from "../alankarLibrary";
-import { deletePhrase, duplicatePhrase, loadPhrases, savePhrase } from "../phraseLibrary";
-import { deleteComposition, duplicateComposition, loadCompositions, saveComposition } from "../bolCompositionLibrary";
+import { deleteAlankar, loadAlankars, saveAlankar } from "../alankarLibrary";
+import { duplicatePhrase, loadPhrases, savePhrase } from "../phraseLibrary";
+import { duplicateComposition, loadCompositions, saveComposition } from "../bolCompositionLibrary";
 import type { NamedText } from "../namedTextStore";
 
 /**

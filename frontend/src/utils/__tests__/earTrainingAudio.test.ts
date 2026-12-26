@@ -39,7 +39,7 @@ beforeEach(() => {
 
   createAmbientChainMock.mockReturnValue({ input: {} as AudioNode });
   loadSampleMock.mockImplementation(async (_ctx, file: string) => ({ __file: file }) as unknown as AudioBuffer);
-  vi.spyOn(global, "setTimeout").mockImplementation((fn: any) => {
+  vi.spyOn(globalThis, "setTimeout").mockImplementation((fn: any) => {
     fn();
     return 0 as any;
   });
@@ -109,7 +109,7 @@ describe("playSemitoneSequence", () => {
     const ctx = makeFakeCtx();
     getAudioContextMock.mockReturnValue(ctx);
     resolveHarmoniumSampleMock.mockReturnValue({ file: "/samples/x.wav", rate: 1 });
-    const setTimeoutSpy = vi.spyOn(global, "setTimeout").mockImplementation((fn: any) => {
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout").mockImplementation((fn: any) => {
       fn();
       return 0 as any;
     });

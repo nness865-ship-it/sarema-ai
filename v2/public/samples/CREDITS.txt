@@ -1,0 +1,22 @@
+Twelve tabla bol strokes (Dha, Dhin, Dhit, Dhun, Ga, Tin, Ta, Na, Ge, Ti, Ke, Tun)
+are real recordings sourced from the "Naad" project — the complete single-stroke
+bol set the project offers:
+https://github.com/oormicreations/naad
+Copyright (c) Oormi Creations and Contributors — MIT License (see LICENSE-naad.txt).
+
+Every other bol name available in the app's taal builder is built entirely out of
+those twelve real recordings — nothing is synthesized:
+  - Close variants (Tu, Te, Ra, Re, Din, Ghe, Gha, Ka, Ki, Kat, Dhi, Di, Gi) play
+    the closest real stroke as-is, since no independently distinct recording of
+    them exists in this source.
+  - Compound bols (Tak, Thap, Kath, Tete, Tita, Tirakita, Dhere, Kran, Traka,
+    Gina, Dhinna, Gadi, Gana, Kita, Taka) sequence two or more of the real
+    strokes with the correct relative timing, matching how each is actually
+    played on the tabla (e.g. Tirakita = Ti+Ra+Ki+Ta) — the same principle as
+    "Dha" itself, which is traditionally Ta+Ge struck together.
+See frontend/src/utils/tablaBols.ts for the exact mapping.
+
+Per-key tanpura recordings are from ragajunglism.org — see CREDITS_ragajunglism.txt.
+
+Harmonium note recordings (used by the Guru's phrase playback) are from a
+Freesound CC0 recording — see CREDITS_harmonium.txt.

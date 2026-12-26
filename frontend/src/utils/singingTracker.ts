@@ -80,7 +80,11 @@ export class SingingTracker {
   private lastVoicedT = -Infinity;
   private last: TrackedReading | null = null;
 
-  constructor(private saHz: number) {}
+  private saHz: number;
+
+  constructor(saHz: number) {
+    this.saHz = saHz;
+  }
 
   setSa(saHz: number): void {
     if (saHz !== this.saHz) {

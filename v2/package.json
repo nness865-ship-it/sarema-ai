@@ -1,0 +1,76 @@
+{
+  "name": "sarema-studio",
+  "productName": "SaReMa Studio",
+  "version": "2.0.0-beta.3",
+  "private": true,
+  "description": "Hindustani classical music practice and analysis studio for macOS",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:app": "concurrently -k \"vite --port 5199 --strictPort\" \"wait-on tcp:5199 && cross-env SAREMA_DEV_URL=http://localhost:5199 electron .\"",
+    "build": "tsc -b && vite build",
+    "app": "npm run build && electron .",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "predist:mac": "node electron/write-config.cjs"
+  },
+  "build": {
+    "appId": "ai.sarema.studio",
+    "productName": "SaReMa Studio",
+    "files": [
+      "dist/**",
+      "electron/**"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "SaReMa Studio listens to your singing for the tuner and live sur feedback."
+      },
+      "icon": "build/icon.icns",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    }
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "jsdom": "^31.2.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wait-on": "^9.5.1",
+    "wavesurfer.js": "^8.1.2",
+    "zustand": "^5.1.0"
+  },
+  "repository": "local/sarema-studio"
+}
